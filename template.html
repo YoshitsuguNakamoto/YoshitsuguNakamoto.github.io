@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoshitsugu Nakamoto, PhD | 中本 美嗣 矯正歯科医</title>
+<meta name="description" content="Orthodontist Yoshitsugu Nakamoto (中本 美嗣), JOS certified. Clinical cases, biomechanics in 3D and evidence for orthodontists and residents. 日本矯正歯科学会認定医。症例・メカニクス・論文解説。">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Yoshitsugu Nakamoto, PhD — Orthodontist">
+<meta property="og:description" content="Clinical cases, biomechanics in 3D and evidence for orthodontists and residents.">
+<meta property="og:image" content="{{SITE_URL}}og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+{{CANONICAL}}
+<link rel="icon" href="nakamon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Yoshitsugu Nakamoto","alternateName":"中本 美嗣","jobTitle":"Orthodontist","affiliation":[{"@type":"Dentist","name":"中本矯正歯科 Nakamoto Orthodontic Office","url":"https://www.nakamoto-kyosei.com/"}],"sameAs":["https://www.instagram.com/yoshitsugu_nakamoto_phd_ortho/"]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Noto+Serif+JP:wght@400;700&display=swap">
+<style>
+/* VOICE  calm, clinical, collegial: a page for orthodontists and residents
+   IDEA   the account's own reel cover: dark green card, cream type, gold rule
+   PICTURE Nakamon on a gold arch-wire curve; below, the real reel covers as a shelf
+   COLOUR  green 14,45,34 ground; cream 251,248,241 ink; gold 184,152,90 / 230,190,110
+   TYPE    DIN Condensed Bold (Barlow Condensed fallback) + Georgia / Noto Serif JP
+   LAYOUT  first visit: language card; then name, Nakamon, links, latest, all posts */
+:root{color-scheme:dark;--bg:rgb(14,45,34);--bg2:rgb(20,58,44);--ink:rgb(251,248,241);--soft:rgba(251,248,241,.72);--gold:rgb(184,152,90);--gold2:rgb(230,190,110);--line:rgba(184,152,90,.45)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+html[lang=en] .ja,html[lang=ja] .en{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Georgia,"Noto Serif JP","Hiragino Mincho ProN",serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+.din{font-family:"DIN Condensed","Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em;line-height:1.02}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+/* language */
+.lang{position:absolute;top:14px;right:max(5vw,16px);display:flex;border:1.5px solid var(--gold);border-radius:999px;overflow:hidden;z-index:2}
+.lang button{min-height:40px;min-width:52px;padding:6px 12px;border:0;background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--gold2);color:rgb(14,45,34)}
+.pick{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;place-items:center;padding:24px}
+.pick .box{width:min(420px,100%);text-align:center}
+.pick img{width:150px;margin:0 auto 10px}
+.pick h2{font-size:30px;margin:0 0 4px}
+.pick p{margin:0 0 22px;color:var(--soft)}
+.pick .opts{display:grid;gap:12px}
+.pick button{min-height:60px;border-radius:14px;border:1.5px solid var(--gold);background:transparent;color:var(--ink);font-size:30px;cursor:pointer}
+.pick button:hover,.pick button:focus-visible{background:var(--gold2);color:rgb(14,45,34)}
+/* hero */
+header{position:relative}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"nm pic" "tx pic";column-gap:clamp(16px,4vw,48px);align-items:end}
+.nm{grid-area:nm}.tx{grid-area:tx;align-self:start}.pic{grid-area:pic;align-self:center}
+h1{margin:0;font-size:clamp(52px,8vw,92px);text-wrap:balance}
+.role{margin:10px 0 0;font-size:clamp(17px,2vw,20px);font-style:italic;color:var(--gold2)}
+.rule{height:2px;width:120px;background:var(--gold);margin:22px 0}
+.bio{margin:0;max-width:34em;font-size:17px}
+.creds{list-style:none;margin:16px 0 0;padding:0;font-size:15px;color:var(--soft)}
+.creds li{padding:5px 0 5px 18px;position:relative}
+.creds li::before{content:"";position:absolute;left:0;top:14px;width:8px;height:2px;background:var(--gold)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 20px;border-radius:999px;background:var(--gold2);color:rgb(14,45,34);text-decoration:none;font-size:22px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--gold)}
+.btn:hover{filter:brightness(1.08)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn small{font-family:Georgia,"Noto Serif JP",serif;font-weight:400;font-size:14px;letter-spacing:0}
+.pic{position:relative;aspect-ratio:4/5}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.pic img{position:absolute;left:12%;bottom:9%;width:76%;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35));animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.pic img{animation:none}}
+.tag{position:absolute;right:4%;top:6%;text-align:right;font-size:14px;color:var(--soft);font-style:italic}
+.tag .din{display:block;font-style:normal;font-size:28px;color:var(--gold2)}
+/* sections */
+.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+h2{margin:0 0 6px;font-size:clamp(34px,4.5vw,48px)}
+.lead{margin:0 0 22px;color:var(--soft);max-width:44em}
+.latest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chip{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--gold);background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--gold2);color:rgb(14,45,34);border-color:var(--gold2)}
+.chip small{font-family:Georgia,serif;font-size:13px;font-weight:400;margin-left:6px;opacity:.8}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.reel{display:flex;flex-direction:column;gap:8px;text-decoration:none}
+.reel .cv{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+.reel img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.reel:hover img{transform:scale(1.04)}
+.reel .k{position:absolute;left:8px;top:8px;font-size:15px;background:rgba(14,45,34,.85);color:var(--gold2);padding:3px 8px 1px;border-radius:4px}
+.reel b{font-weight:400;font-size:14.5px;line-height:1.4}
+.latest .reel b{font-size:16px}
+.plist{list-style:none;margin:28px 0 0;padding:0;columns:2;column-gap:36px}
+.plist li{break-inside:avoid;border-top:1px solid rgba(184,152,90,.3)}
+.plist a{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:11px 0;text-decoration:none;font-size:15px;line-height:1.45}
+.plist a:hover b{color:var(--gold2)}
+.plist time{color:var(--gold2);font-size:20px;white-space:nowrap}
+.plist b{font-weight:400}
+.plist i{display:block;font-size:13px;color:var(--soft)}
+h3.sub{font-size:28px;color:var(--gold2);margin:36px 0 0}
+/* about */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.rules{list-style:none;margin:0;padding:0;counter-reset:r}
+.rules li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.rules li::before{counter-increment:r;content:counter(r);font-family:"DIN Condensed","Barlow Condensed",sans-serif;font-weight:700;font-size:34px;line-height:1;color:var(--gold2)}
+.rules b{display:block;font-weight:700}
+.hl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.hl a{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-size:22px;color:var(--gold2);background:var(--bg)}
+.hl a:hover{border-color:var(--gold2)}
+.clinic{border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:22px;background:var(--bg)}
+.clinic p{margin:0 0 12px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:13.5px}
+footer p{margin:0 0 8px;max-width:60em}
+@media(max-width:860px){.latest{gap:10px}.plist{columns:1}}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"nm" "pic" "tx"}h1{padding-right:110px}.pic{max-width:260px;width:100%;margin:8px auto 0}.two{grid-template-columns:minmax(0,1fr)}.btn{flex:1 1 100%;justify-content:center}.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.latest .reel b{font-size:13.5px}}
+</style>
+</head>
+<body>
+<div class="pick" id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT">
+  <div class="box">
+    <img src="nakamon.png" alt="">
+    <h2 class="din" id="pickT">CHOOSE YOUR LANGUAGE</h2>
+    <p>言語を選んでください</p>
+    <div class="opts">
+      <button class="din" data-set="en">ENGLISH</button>
+      <button data-set="ja" style="font-family:Georgia,'Noto Serif JP',serif;font-size:24px">日本語</button>
+    </div>
+  </div>
+</div>
+
+<header class="band">
+  <div class="lang" role="group" aria-label="Language">
+    <button class="din" data-set="ja" aria-pressed="true">JP</button>
+    <button class="din" data-set="en" aria-pressed="false">EN</button>
+  </div>
+  <div class="wrap hero">
+    <div class="nm">
+      <h1 class="din">YOSHITSUGU<br>NAKAMOTO, PhD</h1>
+      <p class="role"><span class="ja">中本 美嗣 · 歯科矯正医</span><span class="en">中本 美嗣 · Orthodontist, Japan</span></p>
+    </div>
+    <div class="pic" aria-label="Nakamon">
+      <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs><radialGradient id="glow" cx="50%" cy="58%" r="50%"><stop offset="0" stop-color="rgb(230,190,110)" stop-opacity=".28"/><stop offset="1" stop-color="rgb(230,190,110)" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="200" cy="290" r="200" fill="url(#glow)"/>
+        <path d="M40 300 C 70 120, 330 120, 360 300" fill="none" stroke="rgb(184,152,90)" stroke-width="3"/>
+        {{BRACKETS}}
+        <ellipse cx="200" cy="462" rx="130" ry="14" fill="rgba(0,0,0,.28)"/>
+      </svg>
+      <img src="nakamon.png" alt="Mascot Nakamon, a cartoon dog">
+      <div class="tag"><span class="din">NAKAMON</span><span class="ja">なかもん</span><span class="en">the mascot</span></div>
+    </div>
+    <div class="tx">
+      <div class="rule"></div>
+      <p class="bio ja">症例と論文解説（バイオメカニクス）。矯正歯科医と研修医のために、症例の記録、メカニクスの 3D 解説、全文を読んだ論文のエビデンスを投稿しています。</p>
+      <p class="bio en">Clinical cases and evidence for orthodontists and residents: case documentation, biomechanics in 3D, and papers read in full.</p>
+      <ul class="creds">
+        <li><span class="ja">日本矯正歯科学会 認定医</span><span class="en">Certified Orthodontist, Japanese Orthodontic Society (JOS)</span></li>
+        <li><span class="ja">大阪歯科大学 大学院 非常勤講師</span><span class="en">Part-time Lecturer, Graduate School, Osaka Dental University</span></li>
+        <li>Nakamoto Orthodontic Office, Fujidera · M &amp; Associates</li>
+      </ul>
+      <div class="cta">
+        <a class="btn din" href="https://www.instagram.com/yoshitsugu_nakamoto_phd_ortho/">Instagram <small>@yoshitsugu_nakamoto_phd_ortho</small></a>
+        <a class="btn ghost din" href="https://www.nakamoto-kyosei.com/"><span class="ja">中本矯正歯科</span><span class="en">MY CLINIC</span> <small>nakamoto-kyosei.com</small></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band alt" id="latest">
+  <div class="wrap">
+    <h2 class="din">LATEST REELS</h2>
+    <p class="lead"><span class="ja">新しいリール 3 本。</span><span class="en">The three newest reels.</span></p>
+    <div class="latest">{{LATEST}}</div>
+  </div>
+</section>
+
+<section class="band" id="posts">
+  <div class="wrap">
+    <h2 class="din">ALL POSTS</h2>
+    <p class="lead"><span class="ja">これまでの投稿を、症例・メカニクス・エビデンスに分けました。押すと Instagram の投稿が開きます。</span><span class="en">Every post so far, sorted into cases, mechanics and evidence. Tap one to open it on Instagram.</span></p>
+    <div class="chips" role="group" aria-label="Filter" id="chips">{{CHIPS}}</div>
+    <div class="shelf" id="shelf">{{SHELF}}</div>
+    <h3 class="sub din" id="photoHead">CASE PHOTO POSTS</h3>
+    <ul class="plist" id="plist">{{PHOTOS}}</ul>
+  </div>
+</section>
+
+<section class="band alt" id="about">
+  <div class="wrap two">
+    <div>
+      <h2 class="din">HOW I MAKE THE REELS</h2>
+      <ul class="rules">
+        <li><div><span class="ja"><b>数字は全文を読んだ論文からだけ</b>抄録だけの論文は、数値を使いません。</span><span class="en"><b>Numbers only from papers read in full</b>If I have only read the abstract, I do not quote its numbers.</span></div></li>
+        <li><div><span class="ja"><b>本物の症例で見せる</b>自分の医院の症例を、初診から保定まで追います。</span><span class="en"><b>Real cases</b>Patients from my own practice, followed from the first visit to retention.</span></div></li>
+        <li><div><span class="ja"><b>答えの前に、まず問い</b>A か B か、あなたならどうするかを先に考えてもらいます。</span><span class="en"><b>The question first</b>A or B? Decide what you would do, then see the evidence.</span></div></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="din">HIGHLIGHTS</h2>
+      <p class="lead" style="margin:0"><span class="ja">Instagram のストーリーズのハイライトです。</span><span class="en">Story highlights on Instagram.</span></p>
+      <div class="hl">
+        <a class="din" href="https://www.instagram.com/stories/highlights/18106915253335408/">CASES</a>
+        <a class="din" href="https://www.instagram.com/stories/highlights/18117994289012380/">STUDY</a>
+        <a class="din" href="https://www.instagram.com/stories/highlights/17981222246928917/">CONGRESS</a>
+        <a class="din" href="https://www.instagram.com/stories/highlights/18102715100187688/">EDUCATIONS</a>
+      </div>
+      <div class="clinic" id="clinic">
+        <p class="din" style="font-size:30px;color:var(--gold2);margin-bottom:6px"><span class="ja">中本矯正歯科</span><span class="en">NAKAMOTO ORTHODONTIC OFFICE</span></p>
+        <p style="color:var(--soft)"><span class="ja">大阪・藤井寺の矯正専門医院です。</span><span class="en">An orthodontic practice in Fujidera, Osaka, Japan.</span></p>
+        <div class="cta" style="margin-top:6px">
+          <a class="btn din" href="https://www.nakamoto-kyosei.com/">WEBSITE <small>nakamoto-kyosei.com</small></a>
+          <a class="btn ghost din" href="https://www.instagram.com/nakamoto_orthodontic_office/">INSTAGRAM <small>@nakamoto_orthodontic_office</small></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p><span class="ja">このページと投稿は、矯正歯科医・研修医向けの教育を目的としたものです。個別の診断や治療の助言ではありません。</span><span class="en">Educational content for clinicians; not individual medical advice.</span></p>
+    <p><span class="ja">症例はすべて自由診療（保険適用外）です。費用・リスク・副作用は各投稿のキャプションに記載しています。</span><span class="en">All cases were treated privately in Japan (not covered by public insurance). Fees, risks and side effects are stated in each post's caption.</span></p>
+    <p>© Yoshitsugu Nakamoto · <span class="ja">最終更新</span><span class="en">Updated</span> {{UPDATED}}</p>
+  </div>
+</footer>
+
+<script>
+{
+  const root=document.documentElement,pick=document.getElementById('pick');
+  const store={get(){try{return localStorage.getItem('lang')}catch(e){return null}},set(v){try{localStorage.setItem('lang',v)}catch(e){}}};
+  const setLang=(v,save)=>{
+    root.lang=v;
+    document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===v));
+    if(save)store.set(v);
+    pick.hidden=true;
+  };
+  const fromHash=location.hash==='#en'?'en':location.hash==='#ja'?'ja':null;
+  const saved=fromHash||store.get();
+  if(saved)setLang(saved,!!fromHash);
+  else{setLang((navigator.language||'').toLowerCase().startsWith('ja')?'ja':'en',false);pick.hidden=false;pick.querySelector('button').focus();}
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)setLang(b.dataset.set,true)});
+
+  const chips=document.getElementById('chips'),shelf=document.getElementById('shelf'),plist=document.getElementById('plist');
+  const apply=k=>{
+    chips.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+    shelf.querySelectorAll('.reel').forEach(a=>a.hidden=!(k==='all'||a.dataset.s===k));
+    let n=0;plist.querySelectorAll('li').forEach(li=>{const on=k==='all'||li.dataset.s===k;li.hidden=!on;if(on)n++});
+    document.getElementById('photoHead').hidden=!n;
+  };
+  chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)apply(b.dataset.k)});
+}
+</script>
+</body>
+</html>

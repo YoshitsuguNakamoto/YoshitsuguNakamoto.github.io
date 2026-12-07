@@ -1,0 +1,575 @@
+{
+ "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
+ "posts": [
+  {
+   "code": "DgnL8rOTaER",
+   "kind": "reel",
+   "series": "m",
+   "title_en": "How do braces actually move teeth?",
+   "title_ja": "ブラケット矯正で歯はどう動くか",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DgkL0DOPTDj",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "Circumferential or clear retainer?",
+   "title_ja": "サーカムフェレンシャルか、クリアリテーナーか",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DgfTk_Rz2he",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "What is the goal? Andrews' six keys",
+   "title_ja": "ゴールは何か：Andrews の 6 つのキー",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DgXoST9BxUq",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "Your first archwire: .012, .014 or .016?",
+   "title_ja": "最初のワイヤー .012／.014／.016",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DgNa44whL9_",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "300 g or 50 g to close a space?",
+   "title_ja": "空隙閉鎖は 300 g か 50 g か",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DgH2Hd2BjxZ",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "TPA or miniscrews? The molars kept coming forward",
+   "title_ja": "TPA かミニスクリューか",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DgAh0ivhFoR",
+   "kind": "reel",
+   "series": "m",
+   "title_en": "Power chain or closing loop?",
+   "title_ja": "パワーチェーンかクロージングループか",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "Df4PI8TBPir",
+   "kind": "reel",
+   "series": "m",
+   "title_en": "Recovering an asymmetric space closure",
+   "title_ja": "非対称な空隙閉鎖の立て直し",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DfuRqcvB9my",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "Canine first, or all six at once?",
+   "title_ja": "犬歯先行か、6 前歯一括か",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "Dfq9wv6BDZd",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "Cephalometric superimposition on S–N",
+   "title_ja": "セファロの重ね合わせ（S–N）",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "Dfb6c8BzjvB",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "Horn-type chin cap: two forces, one appliance",
+   "title_ja": "ホーン型チンキャップ",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DfSNZBmh97y",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "Aligner accuracy: how much of the plan moves",
+   "title_ja": "アライナーの精度",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DfHcrHMBj-k",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "Aligner attachments: what they do, and don't",
+   "title_ja": "アライナーのアタッチメント",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "De3491KhB8H",
+   "kind": "reel",
+   "series": "m",
+   "title_en": "Second premolar extraction: 14 and 24 first",
+   "title_ja": "第二小臼歯抜歯：14・24 を先に",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DeWRWlFhLar",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "Uprighting a lower canine over thin bone",
+   "title_ja": "薄い骨の上での下顎犬歯の整直",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DeHHImahn5s",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "Open bite: TAD molar intrusion, then Le Fort I + SSRO",
+   "title_ja": "開咬：TAD で臼歯圧下＋Le Fort I＋SSRO",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DdvrTulB9Vn",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "The 1911 extraction debate",
+   "title_ja": "1911 年の抜歯論争",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DdeHMhThY46",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "Severe bimaxillary asymmetry",
+   "title_ja": "著しい上下顎の非対称",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DdRQAazBoSo",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "Eleven timepoints, age 10 to 14",
+   "title_ja": "10〜14 歳、11 時点の記録",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DdLgglhhqF0",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "Impacted canine behind an odontoma",
+   "title_ja": "歯牙腫による犬歯の埋伏",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "Dc6RceBhQQF",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "Three views: Class II on one side",
+   "title_ja": "片側 II 級を 3 方向から",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DcptAf2BBhx",
+   "kind": "reel",
+   "series": "m",
+   "title_en": "Anchorage loss, made useful",
+   "title_ja": "固定の喪失を利用する",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DcaLCVphMxp",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "The red line never moves",
+   "title_ja": "動かない赤い線（正中）",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DcVb0a0Bbyn",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "1 in 10 born missing a permanent tooth",
+   "title_ja": "10 人に 1 人の先天欠如",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DcLI0-MhqI-",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "Occlusal view: only the teeth move",
+   "title_ja": "咬合面観：歯だけが動く",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DcGK8FvBjkT",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "Early treatment: what the trials show",
+   "title_ja": "早期治療：試験が示すこと",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DcC_P0-hisF",
+   "kind": "reel",
+   "series": "c",
+   "title_en": "Anchorage and reaction",
+   "title_ja": "固定と反作用",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "Db3BDdVBdPt",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "Smoking slows tooth movement",
+   "title_ja": "喫煙は歯の移動を遅らせる",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DbfU2Y2BEKB",
+   "kind": "reel",
+   "series": "e",
+   "title_en": "Steiner: 44°, 13 mm. Extract?",
+   "title_ja": "Steiner：44°、13 mm。抜歯か",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "Dbw8XB7hP-f",
+   "kind": "reel",
+   "series": "m",
+   "title_en": "Upper left canine distalization",
+   "title_ja": "上顎左側犬歯の遠心移動",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DbsXgTNBHB_",
+   "kind": "reel",
+   "series": "m",
+   "title_en": "Two T-loops: why we still bend wire",
+   "title_ja": "2 つの T ループ：なぜ今もワイヤーを曲げるか",
+   "note_en": "",
+   "note_ja": "",
+   "date": null
+  },
+  {
+   "code": "DfmejtOgW8_",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-11-11",
+   "title_en": "Bilateral Class III with crowding",
+   "note_en": "Four first premolars, TPA, Class II elastics",
+   "title_ja": "両側 III 級の叢生",
+   "note_ja": "4 抜歯、TPA、II 級ゴム"
+  },
+  {
+   "code": "DfWm20IARgr",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-11-05",
+   "title_en": "Anterior crossbite in the deciduous dentition",
+   "note_en": "Nance holding arch + horn-type chin cap, 4y8m to 6y0m",
+   "title_ja": "乳歯列の反対咬合",
+   "note_ja": "ナンス＋ホーン型チンキャップ、4 歳 8 か月〜6 歳 0 か月"
+  },
+  {
+   "code": "DfCWin4Adv8",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-10-28",
+   "title_en": "Adult crowding with a left posterior crossbite",
+   "note_en": "Non-extraction",
+   "title_ja": "成人の叢生と左側臼歯部交叉咬合",
+   "note_ja": "非抜歯"
+  },
+  {
+   "code": "DeuQOMiAV-o",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-10-21",
+   "title_en": "Surgical Class III",
+   "note_en": "Upper second premolar extraction, SSRO only",
+   "title_ja": "外科矯正の III 級",
+   "note_ja": "上顎第二小臼歯抜歯、SSRO のみ"
+  },
+  {
+   "code": "DeOu-g8AQHO",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-10-08",
+   "title_en": "Transfer case",
+   "note_en": "Upper 4s and lower 5s already extracted",
+   "title_ja": "転医症例",
+   "note_ja": "上顎 4 番・下顎 5 番が抜歯済み"
+  },
+  {
+   "code": "Dd_cWJKgaLY",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-10-02",
+   "title_en": "A lower canine over a thin labial plate",
+   "note_en": "Buccal views, closing loops, Class III elastics",
+   "title_ja": "薄い唇側骨の上の下顎犬歯",
+   "note_ja": "頬側面観、クロージングループ、III 級ゴム"
+  },
+  {
+   "code": "DdoUedRAdVi",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-09-23",
+   "title_en": "Skeletal open bite, high angle",
+   "note_en": "Molar intrusion with TADs + Le Fort I + SSRO",
+   "title_ja": "ハイアングルの骨格性開咬",
+   "note_ja": "TAD で臼歯圧下＋Le Fort I＋SSRO"
+  },
+  {
+   "code": "DdY67CpgcIx",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-09-17",
+   "title_en": "Adult crowding, 40Y1M",
+   "note_en": "Deep curve of Spee, four premolars extracted",
+   "title_ja": "40 歳 1 か月の叢生",
+   "note_ja": "深いスピーの彎曲、4 抜歯"
+  },
+  {
+   "code": "DdMLxYngXKc",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-09-12",
+   "title_en": "Skeletal Class III with anterior open bite",
+   "note_en": "Le Fort I + SSRO",
+   "title_ja": "骨格性 III 級と前歯部開咬",
+   "note_ja": "Le Fort I＋SSRO"
+  },
+  {
+   "code": "DdIyblRE-1P",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-09-11",
+   "title_en": "The canine was rescued",
+   "note_en": "The lateral incisor took the hit",
+   "title_ja": "犬歯は救えた",
+   "note_ja": "側切歯が代償を払った"
+  },
+  {
+   "code": "DdC_gr8AbZD",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-09-09",
+   "title_en": "Two molars, two different jobs",
+   "note_en": "One midline",
+   "title_ja": "2 本の大臼歯、2 つの役割",
+   "note_ja": "そして 1 本の正中"
+  },
+  {
+   "code": "DcyfR_RAbQr",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-09-02",
+   "title_en": "Cleft lip and palate, 22Y5M",
+   "note_en": "",
+   "title_ja": "口唇口蓋裂、22 歳 5 か月",
+   "note_ja": ""
+  },
+  {
+   "code": "DcuPAfCgTUQ",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-09-01",
+   "title_en": "One-sided Class II, non-extraction",
+   "note_en": "Corrected while still growing",
+   "title_ja": "片側 II 級、非抜歯",
+   "note_ja": "成長期に改善"
+  },
+  {
+   "code": "Dck3KBOgUnd",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-08-28",
+   "title_en": "Skeletal Class III, 24Y5M",
+   "note_en": "SSRO",
+   "title_ja": "骨格性 III 級、24 歳 5 か月",
+   "note_ja": "SSRO"
+  },
+  {
+   "code": "DcjCdkFgSyC",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-08-27",
+   "title_en": "The high canine came down",
+   "note_en": "Two of my choices, I still question",
+   "title_ja": "高位の犬歯が降りてきた",
+   "note_ja": "今も迷う選択が 2 つ"
+  },
+  {
+   "code": "DcQFJXFAdgL",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-08-20",
+   "title_en": "Three lower incisors",
+   "note_en": "A midline built around them",
+   "title_ja": "下顎切歯 3 本",
+   "note_ja": "それに合わせて作った正中"
+  },
+  {
+   "code": "DcIAGZ7ge4p",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-08-17",
+   "title_en": "Anchorage that would not hold",
+   "note_en": "",
+   "title_ja": "保てなかった固定",
+   "note_ja": ""
+  },
+  {
+   "code": "Db4kocugXHt",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-08-11",
+   "title_en": "We started with a TPA",
+   "note_en": "It was not enough",
+   "title_ja": "TPA から始めた",
+   "note_ja": "足りなかった"
+  },
+  {
+   "code": "DbzixItAbAa",
+   "kind": "photo",
+   "series": "m",
+   "date": "2026-08-09",
+   "title_en": "A first molar that drifted forward, sent back",
+   "note_en": "",
+   "title_ja": "近心に移動した第一大臼歯を戻す",
+   "note_ja": ""
+  },
+  {
+   "code": "DbkdLjXAbca",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-08-03",
+   "title_en": "Impacted upper right canine",
+   "note_en": "Exposure and traction, four premolars extracted",
+   "title_ja": "上顎右側犬歯の埋伏",
+   "note_ja": "開窓牽引、4 抜歯"
+  },
+  {
+   "code": "DbcP1-Ghlhn",
+   "kind": "photo",
+   "series": "m",
+   "date": "2026-07-31",
+   "title_en": "Derotating a lower second premolar (35)",
+   "note_en": "Without losing the space",
+   "title_ja": "下顎第二小臼歯（35）の捻転改善",
+   "note_ja": "スペースを失わずに"
+  },
+  {
+   "code": "DbOA_f-gWqI",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-07-25",
+   "title_en": "Anterior crossbite in a growing child",
+   "note_en": "2 months with a protractor + Nance",
+   "title_ja": "成長期の反対咬合",
+   "note_ja": "プロトラクター＋ナンスで 2 か月"
+  },
+  {
+   "code": "DbA2U__gTDL",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-07-20",
+   "title_en": "Severe bimaxillary asymmetry",
+   "note_en": "Left crossbite 31–37",
+   "title_ja": "著しい上下顎の非対称",
+   "note_ja": "左側交叉咬合 31–37"
+  },
+  {
+   "code": "Da43NolASqG",
+   "kind": "photo",
+   "series": "e",
+   "date": "2026-07-17",
+   "title_en": "Looking back on the USC orthodontic seminar",
+   "note_en": "",
+   "title_ja": "USC 矯正セミナーをふり返って",
+   "note_ja": ""
+  },
+  {
+   "code": "Dard9k7AbtA",
+   "kind": "photo",
+   "series": "c",
+   "date": "2026-07-12",
+   "title_en": "Low upper left canine, 12Y8M",
+   "note_en": "Four premolars extracted",
+   "title_ja": "上顎左側犬歯の低位、12 歳 8 か月",
+   "note_ja": "4 抜歯"
+  },
+  {
+   "code": "Dart-lwBByX",
+   "kind": "photo",
+   "series": "m",
+   "date": "2026-07-12",
+   "title_en": "Pulling a low, labial 23 into the extraction space",
+   "note_en": "",
+   "title_ja": "低位唇側転位した 23 を抜歯空隙へ牽引",
+   "note_ja": ""
+  }
+ ]
+}
