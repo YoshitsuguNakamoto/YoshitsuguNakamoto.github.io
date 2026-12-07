@@ -1,0 +1,40 @@
+# Every morning: read new Instagram posts, rebuild the page, publish it.
+name: Update from Instagram
+on:
+  schedule:
+    - cron: "0 21 * * *"   # 06:00 Japan time
+  workflow_dispatch: {}      # "Run workflow" button for a manual update
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Read Instagram
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_TOKEN_OUT: ${{ runner.temp }}/new_token
+        run: python3 update_instagram.py --refresh-token
+      - name: Save the refreshed token (needs a GH_PAT secret)
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        if: env.GH_TOKEN != ''
+        run: |
+          if [ -s "${{ runner.temp }}/new_token" ]; then
+            gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY" < "${{ runner.temp }}/new_token"
+          fi
+      - name: Build page
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python3 build.py
+      - name: Commit if anything changed
+        run: |
+          git config user.name "profile-bot"
+          git config user.email "profile-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Update from Instagram" && git push
