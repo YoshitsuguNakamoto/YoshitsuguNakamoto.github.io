@@ -13,7 +13,7 @@
 {{CANONICAL}}
 <link rel="icon" href="nakamon.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Yoshitsugu Nakamoto","alternateName":"中本 美嗣","jobTitle":"Orthodontist","affiliation":[{"@type":"Dentist","name":"中本矯正歯科 Nakamoto Orthodontic Office","url":"https://www.nakamoto-kyosei.com/"}],"sameAs":["https://www.instagram.com/yoshitsugu_nakamoto_phd_ortho/"]}
+{"@context":"https://schema.org","@type":"Person","name":"Yoshitsugu Nakamoto","alternateName":"中本 美嗣","jobTitle":"Orthodontist","affiliation":[{"@type":"Dentist","name":"中本矯正歯科 Nakamoto Orthodontic Office","url":"https://www.nakamoto-kyosei.com/"},{"@type":"Dentist","name":"浜松歯科","url":"https://hamamatsu-dental.jp/"}],"sameAs":["https://www.instagram.com/yoshitsugu_nakamoto_phd_ortho/"]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Noto+Serif+JP:wght@400;700&display=swap">
@@ -57,6 +57,7 @@ h1{margin:0;font-size:clamp(52px,8vw,92px);text-wrap:balance}
 .bio{margin:0;max-width:34em;font-size:17px}
 .creds{list-style:none;margin:16px 0 0;padding:0;font-size:15px;color:var(--soft)}
 .creds li{padding:5px 0 5px 18px;position:relative}
+.creds a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 .creds li::before{content:"";position:absolute;left:0;top:14px;width:8px;height:2px;background:var(--gold)}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 20px;border-radius:999px;background:var(--gold2);color:rgb(14,45,34);text-decoration:none;font-size:22px}
@@ -154,7 +155,10 @@ footer p{margin:0 0 8px;max-width:60em}
       <ul class="creds">
         <li><span class="ja">日本矯正歯科学会 認定医</span><span class="en">Certified Orthodontist, Japanese Orthodontic Society (JOS)</span></li>
         <li><span class="ja">大阪歯科大学 大学院 非常勤講師</span><span class="en">Part-time Lecturer, Graduate School, Osaka Dental University</span></li>
-        <li>Nakamoto Orthodontic Office, Fujidera · M &amp; Associates</li>
+        <li><span class="ja">大阪歯科大学附属病院 矯正歯科</span><span class="en">Department of Orthodontics, Osaka Dental University Hospital</span></li>
+        <li>Nakamoto Orthodontic Office, Fujidera</li>
+        <li>M &amp; Associates</li>
+        <li><a href="https://hamamatsu-dental.jp/"><span class="ja">浜松歯科（浜松市）矯正担当・非常勤</span><span class="en">Hamamatsu Dental, Hamamatsu: part-time orthodontist</span></a></li>
       </ul>
       <div class="cta">
         <a class="btn din" href="https://www.instagram.com/yoshitsugu_nakamoto_phd_ortho/">Instagram <small>@yoshitsugu_nakamoto_phd_ortho</small></a>
@@ -208,6 +212,13 @@ footer p{margin:0 0 8px;max-width:60em}
         <div class="cta" style="margin-top:6px">
           <a class="btn din" href="https://www.nakamoto-kyosei.com/">WEBSITE <small>nakamoto-kyosei.com</small></a>
           <a class="btn ghost din" href="https://www.instagram.com/nakamoto_orthodontic_office/">INSTAGRAM <small>@nakamoto_orthodontic_office</small></a>
+        </div>
+      </div>
+      <div class="clinic">
+        <p class="din" style="font-size:30px;color:var(--gold2);margin-bottom:6px"><span class="ja">浜松歯科</span><span class="en">HAMAMATSU DENTAL</span></p>
+        <p style="color:var(--soft)"><span class="ja">静岡県浜松市中央区。矯正担当（非常勤）として診療しています。</span><span class="en">Chuo-ku, Hamamatsu, Shizuoka. I see orthodontic patients here part-time.</span></p>
+        <div class="cta" style="margin-top:6px">
+          <a class="btn din" href="https://hamamatsu-dental.jp/">WEBSITE <small>hamamatsu-dental.jp</small></a>
         </div>
       </div>
     </div>
