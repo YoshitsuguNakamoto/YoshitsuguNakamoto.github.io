@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "Dgr9ICaBSHR",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-08",
+   "title_en": "How long should the hook be? The CR sat 7.5 mm up, but bodily movement came at 5.5 mm (FEM…",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DgpAT8Hx1zv",
    "kind": "reel",
    "series": "m",
