@@ -1683,7 +1683,7 @@ function bindInstall(v) {
 }
 
 // ================= anonymous usage count (GoatCounter pixel; nothing is sent while GC is empty) =================
-const GC = "";   // GoatCounter site code, e.g. "nakamon" for nakamon.goatcounter.com
+const GC = "nakamon-note";   // GoatCounter site code, e.g. "nakamon" for nakamon.goatcounter.com
 const countOn = () => store.get("ortho-notebook-count") !== "off";
 function countHit(path) {
   if (!GC || location.protocol !== "https:" || !countOn()) return;
