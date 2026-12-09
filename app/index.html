@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>矯正ノート | Ortho Notebook</title>
+<meta name="description" content="矯正治療中の毎日の記録：アライナーの交換日、装着時間、顎間ゴム、通院日。データはスマホの中だけに保存します。">
+<meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1513" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="矯正ノート">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<style>
+/* VOICE   calm and kind, like a good health app: short labels, no lectures
+   IDEA    one glance tells you today's job: a wear ring, the aligner countdown, the elastic checks
+   COLOUR  grouped-list grey page, white cards, one green (#1f8a6c) for "on track", coral (#ff6b5b) for "out / elastics"
+   TYPE    system UI font; rounded figures (ui-rounded) with tabular numbers for every count and time
+   LAYOUT  phone app: large title, cards, bottom tab bar (Home, History, Elastics, Settings); first run = setup flow */
+:root{
+  --page:#f2f4f3;--card:#fff;--fill:#eef1f0;--ink:#16201c;--soft:#6b7672;--faint:#9aa4a0;--sep:rgba(22,32,28,.09);
+  --main:#1f8a6c;--main-2:#e3f3ed;--coral:#ff6b5b;--coral-2:#ffeceA;--shadow:0 1px 2px rgba(22,32,28,.04),0 6px 20px rgba(22,32,28,.05);
+  --r:20px;--num:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",-apple-system,system-ui,sans-serif;
+  color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{
+  --page:#0f1513;--card:#1a2220;--fill:#232d2a;--ink:#eef3f1;--soft:#a3afab;--faint:#6f7b77;--sep:rgba(255,255,255,.08);
+  --main:#3cc49a;--main-2:#183a30;--coral:#ff7a6b;--coral-2:#3a2321;--shadow:none}}
+*{box-sizing:border-box;min-width:0;margin:0}
+html[lang=en] .ja,html[lang=ja] .en{display:none!important}
+[hidden]{display:none!important}
+html{background:var(--page)}
+body{background:var(--page);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+/* large title */
+.top{padding:6px 4px 14px}
+.top p{font-size:13px;font-weight:600;color:var(--soft);letter-spacing:.03em}
+.top h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+/* cards */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.card h3{font-size:13px;font-weight:600;color:var(--soft);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card h3 svg{width:16px;height:16px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:13px;font-weight:600;background:var(--fill);color:var(--soft);white-space:nowrap}
+.chip.ok{background:var(--main-2);color:var(--main)}
+.chip.out{background:var(--coral-2);color:var(--coral)}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.live i{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:16px;font-weight:700;font-size:17px;transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--main);color:#fff}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.soft{background:var(--fill);color:var(--ink)}
+.btn.sm{min-height:40px;width:auto;padding:0 16px;font-size:15px;border-radius:12px}
+.link{color:var(--main);font-weight:600;text-decoration:none}
+/* ring */
+.ringwrap{display:grid;place-items:center;position:relative;margin:4px auto 16px;width:220px;height:220px}
+.ringwrap svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ringwrap circle{fill:none;stroke-width:16;stroke-linecap:round}
+.ringwrap .track{stroke:var(--fill)}
+.ringwrap .val{stroke:var(--main);transition:stroke-dashoffset .6s cubic-bezier(.3,.7,.2,1)}
+.ringwrap.out .val{stroke:var(--coral)}
+.ringc{text-align:center;position:relative}
+.ringc .big{font-size:48px;font-weight:700;line-height:1}
+.ringc .lab{font-size:13px;color:var(--soft);margin-top:6px}
+/* aligner */
+.tray{display:flex;align-items:baseline;gap:4px}
+.tray b{font-size:44px;font-weight:700;line-height:1}
+.tray span{font-size:20px;color:var(--faint);font-weight:600}
+.prog{height:8px;border-radius:99px;background:var(--fill);overflow:hidden;margin-top:14px}
+.prog i{display:block;height:100%;background:var(--main);border-radius:99px;transition:width .6s}
+.count{text-align:right}
+.count b{display:block;font-size:30px;font-weight:700;line-height:1.05}
+.banner{border-radius:var(--r);background:var(--main);color:#fff;padding:16px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.banner .btn{background:#fff;color:var(--main);width:auto;min-height:42px;padding:0 18px;font-size:15px}
+/* elastic checks */
+.dots{display:flex;gap:10px;flex-wrap:wrap}
+.dot{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--coral-2);color:var(--coral);font-weight:700;transition:transform .15s,background .15s}
+.dot svg{width:22px;height:22px}
+.dot[aria-pressed=true]{background:var(--coral);color:#fff}
+.dot:active{transform:scale(.9)}
+/* grouped list */
+.gl{background:var(--card);border-radius:16px;box-shadow:var(--shadow);margin-bottom:8px;overflow:hidden}
+.glh{font-size:13px;color:var(--soft);padding:18px 16px 7px;letter-spacing:.03em}
+.glf{font-size:13px;color:var(--soft);padding:0 16px 10px;line-height:1.5}
+.gi{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 16px;position:relative;width:100%;text-align:left}
+.gi+.gi::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
+.gi .grow{padding:6px 0}
+.gi input{border:0;background:transparent;text-align:right;color:var(--soft);padding:8px 0;width:40%;font-family:var(--num);font-variant-numeric:tabular-nums}
+.gi input:focus{outline:0;color:var(--main)}
+.gi input::placeholder,.gi textarea::placeholder{color:var(--faint)}
+.gi input[type=date],.gi input[type=time]{width:auto;-webkit-appearance:none;appearance:none;min-height:34px}
+.gi textarea{width:100%;border:0;background:transparent;resize:none;padding:10px 0;outline:0}
+.gi .chev{color:var(--faint);display:flex}
+.gi.danger{color:var(--coral);justify-content:center;font-weight:600}
+.gi.act{color:var(--main);font-weight:600}
+.unit{color:var(--faint);font-size:15px;margin-left:-6px}
+.sw{position:relative;width:51px;height:31px;border-radius:99px;background:var(--fill);transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--main)}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{flex:1;min-height:32px;border-radius:8px;font-size:14px;font-weight:600;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* history */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px 12px}
+.stat b{display:block;font-size:26px;font-weight:700;line-height:1.1}
+.stat span{font-size:12px;color:var(--soft)}
+.mhead{display:flex;align-items:center;margin-bottom:10px}
+.mhead h4{flex:1;font-size:17px;font-weight:700}
+.mhead button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--main)}
+.mhead button svg{width:22px;height:22px}
+.mhead button:disabled{color:var(--faint);opacity:.5}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .wd{font-size:12px;color:var(--faint);padding-bottom:4px}
+.cal button{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;align-content:center;gap:3px;font-size:15px}
+.cal button i{width:6px;height:6px;border-radius:50%;background:transparent}
+.cal button.ok i{background:var(--main)}
+.cal button.ng i{background:var(--coral)}
+.cal button.some i{background:var(--faint)}
+.cal button.today{color:var(--main);font-weight:800}
+.cal button.sel{background:var(--main);color:#fff}
+.cal button.sel i{background:#fff}
+.cal button:disabled{color:var(--faint);opacity:.5;cursor:default}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--soft);margin-top:12px}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:120px}
+.bars div{display:grid;grid-template-rows:1fr auto auto;height:100%;text-align:center;font-size:11px;color:var(--soft);gap:3px}
+.bars b{align-self:end;border-radius:7px;background:var(--faint);opacity:.55;min-height:3px;transition:height .5s}
+.bars b.ok{background:var(--main);opacity:1}
+.bars b.ng{background:var(--coral);opacity:1}
+.bars .v{font-size:12px;color:var(--ink);font-weight:600}
+/* teeth */
+svg.teeth{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tooth{cursor:pointer}
+.tooth path{fill:var(--card);stroke:var(--faint);stroke-width:1.2;transition:fill .15s}
+.tooth.sel path{fill:var(--main-2);stroke:var(--main);stroke-width:2.4}
+.tooth text{font-size:9px;fill:var(--faint);text-anchor:middle;pointer-events:none;font-weight:700;font-family:var(--num)}
+.band{stroke:var(--coral);stroke-width:4.5;stroke-linecap:round;fill:none;pointer-events:none}
+.bandhit{stroke:transparent;stroke-width:18;cursor:pointer}
+.hook{fill:var(--coral);pointer-events:none}
+.hint{font-size:14px;color:var(--soft);text-align:center;margin-top:10px;min-height:20px}
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--sep);padding-bottom:env(safe-area-inset-bottom)}
+.tabs div{display:flex;width:100%;max-width:480px}
+.tabs button{flex:1;display:grid;justify-items:center;gap:2px;padding:8px 0 6px;font-size:10.5px;font-weight:600;color:var(--faint)}
+.tabs button svg{width:26px;height:26px}
+.tabs button[aria-selected=true]{color:var(--main)}
+/* onboarding */
+.ob{position:fixed;inset:0;z-index:10;background:var(--page);overflow:auto;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+.ob .in{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.ob .stepdots{display:flex;gap:6px;justify-content:center;margin-bottom:28px}
+.ob .stepdots i{width:7px;height:7px;border-radius:99px;background:var(--sep);transition:width .2s}
+.ob .stepdots i.on{background:var(--main);width:20px}
+.ob h2{font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1.25;margin-bottom:8px}
+.ob .lead{color:var(--soft);margin-bottom:24px}
+.ob .foot{margin-top:auto;padding-top:24px;display:grid;gap:6px}
+.ob .skip{text-align:center;color:var(--soft);font-size:15px;padding:10px}
+.hero{display:grid;place-items:center;margin:8px 0 18px}
+.hero img{width:140px;height:auto}
+.feat{display:grid;gap:16px;margin:8px 0 10px}
+.feat div{display:flex;gap:14px;align-items:flex-start}
+.feat svg{flex:none;width:40px;height:40px;padding:9px;border-radius:12px;background:var(--main-2);color:var(--main)}
+.feat b{display:block;font-size:16px}
+.feat span{font-size:14px;color:var(--soft)}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:12px;border:2px solid transparent;transition:border-color .15s}
+.opt[aria-pressed=true]{border-color:var(--main)}
+.opt svg{flex:none;width:44px;height:44px;padding:10px;border-radius:12px;background:var(--main-2);color:var(--main)}
+.opt b{display:block}
+.opt span{font-size:14px;color:var(--soft)}
+.toplang{display:flex;justify-content:flex-end;margin-bottom:6px}
+.toplang .seg{width:120px}
+.fade{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px;border-radius:8px}
+/* Nakamon */
+.naka{display:flex;align-items:flex-end;gap:10px;margin:0 0 14px}
+.naka button{flex:none;width:84px;-webkit-touch-callout:none;user-select:none}
+.naka .nk{transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite}
+.naka button.hop .nk{animation:hop .35s ease}
+@keyframes sway{50%{transform:rotate(-3deg) translateY(-2px)}}
+@keyframes hop{30%{transform:translateY(-14px) scale(1.04,.96)}60%{transform:translateY(0) scale(.96,1.04)}}
+.bubble{position:relative;flex:1;background:var(--card);border-radius:18px 18px 18px 6px;box-shadow:var(--shadow);padding:13px 15px;font-size:15px;font-weight:600;line-height:1.45;margin-bottom:22px;animation:pop .35s cubic-bezier(.3,1.4,.5,1)}
+.bubble::before{content:"";position:absolute;left:-7px;bottom:0;width:16px;height:16px;background:var(--card);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.bubble small{display:block;font-size:12px;font-weight:600;color:var(--main);margin-bottom:2px}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(6px)}}
+/* mini game */
+.game{position:fixed;inset:0;z-index:20;background:linear-gradient(#7fcbf2,#bfe6fa 60%,#e6f5ec);display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none}
+@media (prefers-color-scheme:dark){.game{background:linear-gradient(#173246,#1d3b45 60%,#1a2a24)}}
+.game canvas{flex:1;width:100%;display:block}
+.ghud{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:14px;right:14px;display:flex;align-items:center;gap:10px;font-weight:800;color:#16201c;pointer-events:none}
+@media (prefers-color-scheme:dark){.ghud{color:#eef3f1}}
+.ghud .sc{font-family:var(--num);font-size:30px}
+.ghud .lv{font-size:20px;letter-spacing:2px}
+.ghud .tm{margin-left:auto;font-family:var(--num);font-size:20px;background:rgba(255,255,255,.7);color:#16201c;border-radius:99px;padding:4px 12px}
+.gclose{position:absolute;top:calc(env(safe-area-inset-top) + 58px);right:14px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75);color:#16201c;font-size:22px;line-height:40px;text-align:center}
+.gpanel{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:rgba(15,21,19,.35)}
+.gpanel .box{width:min(340px,100%);background:var(--card);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .35s cubic-bezier(.3,1.4,.5,1)}
+.gpanel img{width:110px;margin:-70px auto 6px;display:block}
+.gpanel h2{font-size:24px;font-weight:800;margin-bottom:6px}
+.gpanel p{color:var(--soft);font-size:15px;margin-bottom:6px}
+.gpanel .rules{display:flex;justify-content:center;gap:18px;font-size:14px;margin:12px 0 18px}
+.gpanel .rules div{display:grid;gap:2px}
+.gpanel .rules span{font-size:28px}
+.gpanel .big{font-family:var(--num);font-size:56px;font-weight:800;color:var(--main);line-height:1.1}
+.gpanel .btn+.btn{margin-top:8px}
+/* Nakamon picture */
+.nk{position:relative;display:block;width:1em;line-height:0}
+.nk img{width:100%;height:auto;display:block}
+/* Nakamon room */
+.room{text-align:center;padding:22px 18px 18px}
+.room .nk{margin:0 auto 4px;animation:sway 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.pts{display:inline-flex;align-items:center;gap:8px;background:var(--fill);border-radius:999px;padding:8px 16px;font-weight:800;font-size:22px;margin-top:10px}
+.pts small{font-size:13px;color:var(--soft);font-weight:600}
+.earn{font-size:13px;color:var(--soft);margin-top:10px;line-height:1.6}
+.gcard{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:10px}
+.gcard .em{font-size:34px;width:56px;height:56px;border-radius:16px;background:var(--main-2);display:grid;place-items:center;flex:none}
+.gcard.lock .em{filter:grayscale(1);background:var(--fill)}
+.gcard .btn{width:auto;min-height:40px;padding:0 16px;font-size:15px;border-radius:12px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.badge{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 6px;text-align:center;display:grid;gap:3px;justify-items:center}
+.badge .em{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#ffe8a3,#f6c453);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.badge.lock .em{background:var(--fill);filter:grayscale(1);opacity:.45}
+.badge b{font-size:12px;line-height:1.25}
+.badge span{font-size:10.5px;color:var(--soft);line-height:1.3}
+.meter{height:8px;border-radius:99px;background:var(--fill);overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--main),#6fd3b0);border-radius:99px}
+/* germ & memory games */
+.gbody{position:absolute;inset:calc(env(safe-area-inset-top) + 96px) 16px calc(env(safe-area-inset-bottom) + 24px);display:grid;place-items:center}
+.ggrid{display:grid;gap:10px;width:min(360px,100%)}
+@keyframes popin{from{transform:scale(.2)}}
+.ghud,.gclose{z-index:2}.gpanel{z-index:3}
+.game.dark .ghud{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.pc{aspect-ratio:63/88;position:relative;transform-style:preserve-3d;transition:transform .35s;border-radius:7px;padding:0}
+.pc i,.pc em{position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 12px rgba(0,0,0,.25);font-style:normal}
+.pc i{background:#fdfdfb}
+.pc i::before{content:"";position:absolute;inset:5px;border-radius:4px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 1.5px,transparent 1.5px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 1.5px,transparent 1.5px 7px),#a8192c;box-shadow:inset 0 0 0 2px #fdfdfb,inset 0 0 0 3px #a8192c}
+.pc em{background:linear-gradient(#fff,#f4f1ea);transform:rotateY(180deg);font-family:Georgia,"Times New Roman",serif}
+.pc em b{position:absolute;top:4px;left:5px;font-size:clamp(11px,3.4vw,15px);line-height:1.05;font-weight:700;text-align:center}
+.pc em b.rb{top:auto;left:auto;bottom:4px;right:5px;transform:rotate(180deg)}
+.pc em span{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(24px,8vw,36px)}
+.pc em.face span{inset:20% 22%;border:1.5px solid currentColor;border-radius:3px;font-size:clamp(18px,6vw,28px);font-weight:700}
+.pc.up{transform:rotateY(180deg)}
+.pc.done em{box-shadow:0 0 0 3px #ffd75e,0 6px 12px rgba(0,0,0,.25)}
+/* smile photos */
+.cmp{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--fill);touch-action:none;user-select:none;-webkit-user-select:none}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cmp .after{clip-path:inset(0 0 0 var(--cut,50%))}
+.cmp .bar2{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.35)}
+.cmp .knob{position:absolute;top:50%;left:var(--cut,50%);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);display:grid;place-items:center;color:var(--main)}
+.cmp .knob svg{width:22px;height:22px}
+.cmp .tag{position:absolute;bottom:10px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700}
+.pick2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pick2 label{display:grid;gap:2px;font-size:12px;color:var(--soft)}
+.pick2 select{border:0;background:var(--fill);border-radius:10px;padding:8px;font-size:15px;color:var(--ink);font-family:var(--num)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pgrid button{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--fill)}
+.pgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid span{position:absolute;left:6px;bottom:6px;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;font-family:var(--num)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cam{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 16px)}
+.cam .view{position:relative;width:100%;aspect-ratio:1;overflow:hidden;margin:auto 0;background:#111}
+.cam video,.cam .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam video.mirror{transform:scaleX(-1)}
+.cam .ghost{opacity:.35;pointer-events:none}
+.cam .guide{position:absolute;inset:0;pointer-events:none}
+.cam .msg{text-align:center;font-size:14px;opacity:.85;padding:10px 16px}
+.cam .ctrl{display:flex;align-items:center;justify-content:space-around;padding:8px 16px}
+.cam .ctrl button{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:13px;font-weight:700}
+.cam .ctrl button svg{width:24px;height:24px}
+.cam .shoot{width:76px!important;height:76px!important;background:#fff!important;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+.cam .ghostbtn[aria-pressed=true]{background:var(--main)!important}
+.viewer{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);color:#fff}
+.viewer img{width:100%;max-width:520px;margin:0 auto;border-radius:16px;aspect-ratio:1;object-fit:cover}
+.viewer .vbar{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.viewer input{background:rgba(255,255,255,.12);border:0;border-radius:10px;color:#fff;padding:8px 10px;font-family:var(--num)}
+.viewer .cap{text-align:center;margin-top:12px;font-weight:700;font-size:18px}
+.viewer .close{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);font-size:22px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><p id="sub"></p><h1 id="title"></h1></header>
+  <main id="view"></main>
+</div>
+<nav class="tabs" aria-label="Tabs"><div role="tablist" id="tabs"></div></nav>
+<div class="ob" id="ob" hidden><div class="in" id="obIn"></div></div>
+<div class="game" id="game" hidden></div>
+<div class="cam" id="cam" hidden></div>
+<div class="viewer" id="viewer" hidden></div>
+<input type="file" id="photoFile" accept="image/*" hidden>
+
+<script>
+"use strict";
+// ================= storage =================
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const KEY = "ortho-notebook";
+const BLANK = () => ({setup: false, type: "aligner",
+  al: {num: null, total: null, start: "", days: null, goal: null},
+  wear: {out: null, since: "", log: {}},
+  el: {on: false, lines: [], size: "", times: null, note: "", done: {}},
+  visit: {date: "", time: "", note: ""},
+  g: {spent: 0, owned: [], best: {catch: 0, germ: 0, memory: 0, darts: 0, pool: 0, cards: 0}, changes: 0, seen: {}, badgesSeen: [], ptsSeen: 0}});
+function loadState() {
+  try { const d = JSON.parse(store.get(KEY) || "{}") || {}, b = BLANK();
+    return {...b, ...d, al: {...b.al, ...d.al}, wear: {...b.wear, ...d.wear}, el: {...b.el, ...d.el}, visit: {...b.visit, ...d.visit}, g: {...b.g, ...d.g, best: {...b.g.best, ...(d.g || {}).best}}};
+  } catch (e) { return BLANK(); }
+}
+let S = loadState();
+{ const old = +(store.get("ortho-notebook-best") || 0); if (old > S.g.best.catch) S.g.best.catch = old; }
+const save = () => store.set(KEY, JSON.stringify(S));
+let lang = store.get("ortho-notebook-lang") || ((navigator.language || "ja").startsWith("ja") ? "ja" : "en");
+const t = (ja, en) => lang === "ja" ? ja : en;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+// ================= dates =================
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const daysBetween = (a, b) => Math.round((dayStart(b) - dayStart(a)) / 864e5);
+const WD = {ja: ["日", "月", "火", "水", "木", "金", "土"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]};
+const wd = d => WD[lang][d.getDay()];
+const md = d => lang === "ja" ? `${d.getMonth() + 1}月${d.getDate()}日` : `${d.toLocaleString("en", {month: "short"})} ${d.getDate()}`;
+const mdw = d => lang === "ja" ? `${md(d)}（${wd(d)}）` : `${wd(d)}, ${md(d)}`;
+const hm = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return `${Math.floor(m / 60)}:${pad(m % 60)}`; };
+const dur = ms => { const m = Math.max(0, Math.round(ms / 6e4)), h = Math.floor(m / 60);
+  return lang === "ja" ? (h ? `${h}時間` : "") + (m % 60 || !h ? `${m % 60}分` : "") : (h ? `${h} h` : "") + (h && m % 60 ? " " : "") + (m % 60 || !h ? `${m % 60} min` : ""); };
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+// ================= aligner =================
+const usesAligner = () => S.type === "aligner";
+function nextChange() { const a = S.al; return a.start && a.days > 0 ? addDays(parse(a.start), a.days) : null; }
+const finished = () => S.al.total > 0 && S.al.num >= S.al.total;
+function changeDates() {
+  const a = S.al, first = nextChange(); if (!first || finished()) return [];
+  const out = [], last = a.total > 0 ? a.total : (a.num || 0) + 1;
+  for (let n = (a.num || 0) + 1, d = first; n <= last && out.length < 150; n++, d = addDays(d, a.days)) out.push({n, date: d});
+  return out;
+}
+
+// ================= wear time =================
+function addOut(from, to) {
+  let a = from;
+  while (a < to) { const end = Math.min(to, +addDays(dayStart(new Date(a)), 1)), k = ymd(new Date(a));
+    S.wear.log[k] = (S.wear.log[k] || 0) + (end - a); a = end; }
+}
+function outOn(key, now = Date.now()) {
+  let ms = S.wear.log[key] || 0;
+  if (S.wear.out) { const ds = +parse(key), de = +addDays(parse(key), 1); ms += Math.max(0, Math.min(now, de) - Math.max(S.wear.out, ds)); }
+  return ms;
+}
+function wornOn(key, now = Date.now()) {
+  const ds = +parse(key), de = +addDays(parse(key), 1);
+  return Math.max(0, Math.min(now, de) - ds - outOn(key, now));
+}
+const tracked = key => !!S.wear.since && key >= S.wear.since && key <= ymd(new Date());
+function dayGrade(key) {   // ok / ng / some / "" for a finished, tracked day
+  if (!tracked(key) || key === ymd(new Date())) return "";
+  const g = S.al.goal; if (!(g > 0)) return "some";
+  return wornOn(key) / 36e5 >= g ? "ok" : "ng";
+}
+
+// ================= icons =================
+const I = {
+  home: '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/>',
+  cal: '<rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  band: '<path d="M6.5 5c-2 3.5-2 10.5 0 14M17.5 5c2 3.5 2 10.5 0 14"/><path d="M7.6 8.2 16.4 15.8"/><circle cx="7.6" cy="8.2" r="1.3"/><circle cx="16.4" cy="15.8" r="1.3"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+  tray: '<path d="M4 9.5c0-2.5 3.6-4.5 8-4.5s8 2 8 4.5c0 4.5-3.2 9.5-8 9.5s-8-5-8-9.5z"/><path d="M8 10.5c1 1 2.4 1.5 4 1.5s3-.5 4-1.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  check: '<path d="m5.5 12.5 4 4 9-9"/>',
+  left: '<path d="m14.5 6-6 6 6 6"/>', right: '<path d="m9.5 6 6 6-6 6"/>',
+  wire: '<path d="M3 12h18"/><rect x="5" y="9.5" width="3" height="5" rx="1"/><rect x="10.5" y="9.5" width="3" height="5" rx="1"/><rect x="16" y="9.5" width="3" height="5" rx="1"/>',
+  paw: '<circle cx="6.5" cy="10" r="1.9"/><circle cx="10" cy="6.3" r="1.9"/><circle cx="14" cy="6.3" r="1.9"/><circle cx="17.5" cy="10" r="1.9"/><path d="M12 11.5c-3 0-5.5 3.3-5.5 5.6 0 1.7 1.3 2.6 2.8 2.6 1.1 0 1.8-.6 2.7-.6s1.6.6 2.7.6c1.5 0 2.8-.9 2.8-2.6 0-2.3-2.5-5.6-5.5-5.6z"/>',
+  cam2: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/>',
+  swap: '<path d="m9 7-5 5 5 5M15 7l5 5-5 5"/>',
+  flip: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+};
+const ico = (k, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[k]}</svg>`;
+
+// ================= tabs =================
+const TABS = [
+  {k: "home", icon: "home", ja: "ホーム", en: "Home"},
+  {k: "hist", icon: "cal", ja: "記録", en: "History"},
+  {k: "band", icon: "band", ja: "ゴム", en: "Elastics"},
+  {k: "naka", icon: "paw", ja: "ナカモン", en: "Nakamon"},
+  {k: "set", icon: "gear", ja: "設定", en: "Settings"},
+];
+let tab = "home";
+function renderTabs() {
+  $("tabs").innerHTML = TABS.map(x => `<button role="tab" aria-selected="${x.k === tab}" data-k="${x.k}">${ico(x.icon)}<span>${t(x.ja, x.en)}</span></button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { if (tab !== b.dataset.k) { tab = b.dataset.k; pick = null; scrollTo(0, 0); render(); } });
+}
+function render() {
+  const today = ymd(new Date()); if (S.setup && !S.g.seen[today]) { S.g.seen[today] = 1; save(); }
+  renderTabs();
+  const now = new Date();
+  const T = {home: [mdw(now), t("今日", "Today")], hist: [t("装着時間・ゴム・笑顔の写真", "Wear, elastics & smile photos"), t("記録", "History")],
+             band: [t("顎間ゴム", "Elastics"), t("ゴムの掛け方", "My elastics")], set: [t("矯正ノート", "Ortho Notebook"), t("設定", "Settings")], naka: [t("ミニゲーム・コレクション", "Games & collection"), t("ナカモン", "Nakamon")]}[tab];
+  $("sub").textContent = T[0]; $("title").textContent = T[1];
+  const v = $("view"); v.className = ""; void v.offsetWidth; v.className = "fade";
+  ({home: viewHome, hist: viewHist, band: viewBand, set: viewSet, naka: viewNaka})[tab](v);
+}
+
+
+// ================= Nakamon: a different cheer each time Home is shown =================
+let lastCheer = "", taps = 0, tapTimer = null;
+function cheer() {
+  const now = new Date(), key = ymd(now), yest = ymd(addDays(now, -1)), list = [];
+  const say = (ja, en, w = 1) => { for (let i = 0; i < w; i++) list.push([ja, en]); };
+  if (usesAligner()) {
+    if (S.wear.out && Date.now() - S.wear.out > 30 * 6e4) say("そろそろ戻す時間かな？ 待ってるよ〜", "Time to pop them back in? I'm waiting!", 4);
+    const nc = nextChange();
+    if (S.al.num && nc && !finished() && daysBetween(now, nc) <= 0) say(`今日は ${S.al.num + 1} 番にレベルアップの日！`, `Level up today: aligner ${S.al.num + 1}!`, 4);
+    if (S.al.num && nc && !finished() && daysBetween(now, nc) === 1) say("明日は交換の日だよ。新しいアライナー、楽しみだね", "Change day tomorrow. New aligner, exciting!", 2);
+    if (S.al.goal > 0 && tracked(yest) && wornOn(yest) / 36e5 >= S.al.goal) say("昨日は目標クリア！ えらすぎる…！", "You hit yesterday's goal. Amazing!", 3);
+    if (S.al.total && S.al.num && S.al.num / S.al.total >= .5 && !finished()) say("もう半分を超えたよ！ ゴールが見えてきた", "Past the halfway mark. The finish line is in sight!", 1);
+    if (finished()) say("最後の番号まで来たね。ここまで本当によくがんばった！", "You made it to the last aligner. So proud of you!", 3);
+  }
+  if (S.el.on && S.el.times > 0) {
+    const d = S.el.done[key] || 0;
+    if (d >= S.el.times) say("今日のゴム、ぜんぶ完了！ かんぺき！", "All of today's elastics done. Perfect!", 3);
+    else if (d > 0) say(`ゴム、あと ${S.el.times - d} 回だよ。いっしょにがんばろ`, `${S.el.times - d} more elastic changes today. You've got this!`, 2);
+  }
+  if (S.visit.date) { const l = daysBetween(now, parse(S.visit.date)); if (l >= 0 && l <= 2) say(l ? `通院まであと ${l} 日。聞きたいことはメモしておこう` : "今日は通院の日。いってらっしゃい！", l ? `Visit in ${plural(l, "day")}. Jot down your questions!` : "Visit day today. Have a good one!", 3); }
+  const h = now.getHours();
+  if (h < 10) say("おはよう！ 今日もいっしょにがんばろう", "Good morning! Let's do this together.");
+  else if (h >= 21) say("今日もおつかれさま。ゆっくり休んでね", "Great work today. Rest well!");
+  [["コツコツが、いちばんの近道だよ", "Little and often is the fastest way."],
+   ["がんばってるの、ちゃんと見てるよ", "I see how hard you're working."],
+   ["きれいな歯並びに、今日も一歩近づいた！", "One step closer to your new smile today!"],
+   ["ナカモンは、きみの味方だワン", "Nakamon is always on your side!"],
+   ["笑顔が楽しみだね", "Can't wait to see that smile!"],
+   ["今日のきみも、いい感じ！", "You're doing great today!"],
+   ["つづけてるって、それだけですごいこと", "Just keeping at it is a big deal."],
+   ["ちょっと疲れた日は、ナカモンをなでてね", "Tired? Give Nakamon a pat."]].forEach(([a, b]) => say(a, b));
+  const news = rewardNews(); if (news) { lastCheer = news; return news; }
+  if (photosReady) { const lp = PH[PH.length - 1];
+    if (!lp) say("笑顔の写真、撮っておこう。あとで見比べると感動するよ", "Snap a smile photo now. Comparing later is magic!", 1);
+    else if (daysBetween(parse(lp.date), new Date()) >= 30) say("前の写真から1か月たったよ。今月の笑顔を撮ろう！", "A month since your last photo. Time for this month's smile!", 4); }
+  let pickOne, n = 0;
+  do { pickOne = list[Math.floor(Math.random() * list.length)]; } while (pickOne[0] === lastCheer && list.length > 1 && ++n < 20);
+  lastCheer = pickOne[0];
+  return t(pickOne[0], pickOne[1]);
+}
+const mascot = () => `<div class="naka"><button id="naka" aria-label="${t("ナカモン", "Nakamon")}">${dressed(84)}</button><div class="bubble" id="bubble"><small>${t("ナカモン", "Nakamon")}</small><span id="cheer">${esc(cheer())}</span></div></div>`;
+function bindMascot() {
+  const b = $("naka"); if (!b) return;
+  b.onclick = () => {
+    taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 2500);
+    b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop"); buzz(6);
+    const left = 10 - taps;
+    $("cheer").textContent = taps >= 10 ? t("よーし、遊ぼう！", "Let's play!") : taps >= 7 ? t(`…あと ${left} 回で、何かが起きるかも？`, `…${left} more and something might happen?`) : cheer();
+    const bub = $("bubble"); bub.style.animation = "none"; void bub.offsetWidth; bub.style.animation = "";
+    if (taps >= 10) { taps = 0; setTimeout(openGame, 350); }
+  };
+}
+
+// ================= HOME =================
+const RING_R = 94, RING_C = 2 * Math.PI * RING_R;
+function viewHome(v) {
+  const now = new Date(), key = ymd(now), h = [mascot(), installCard()];
+  if (usesAligner() && S.al.num) {
+    const nc = nextChange();
+    if (nc && !finished() && daysBetween(now, nc) <= 0) {
+      const late = -daysBetween(now, nc);
+      h.push(`<div class="banner">${ico("tray", 'style="width:30px;height:30px;flex:none"')}<div class="grow"><b>${t(`${S.al.num + 1}番に交換する日です`, `Time for aligner ${S.al.num + 1}`)}</b><div class="small" style="opacity:.85">${late ? t(`${late}日過ぎています`, `${plural(late, "day")} late`) : t("今日", "Today")}</div></div><button class="btn" id="changed">${t("交換した", "Done")}</button></div>`);
+    }
+  }
+  if (usesAligner()) {
+    const out = !!S.wear.out, goal = S.al.goal > 0 ? S.al.goal : 24, worn = wornOn(key);
+    const frac = Math.min(1, worn / (goal * 36e5));
+    let line = "";
+    if (S.al.goal > 0) {
+      const allow = (24 - S.al.goal) * 36e5 - outOn(key);
+      line = allow >= 0 ? t(`今日あと <b class="num">${dur(allow)}</b> 外せます`, `You can keep them out <b class="num">${dur(allow)}</b> more today`)
+                        : t(`目標より <b class="num">${dur(-allow)}</b> 長く外しています`, `<b class="num">${dur(-allow)}</b> over today's limit`);
+    }
+    h.push(`<section class="card" style="padding-top:22px">
+      <div class="ringwrap ${out ? "out" : ""}"><svg viewBox="0 0 220 220"><circle class="track" cx="110" cy="110" r="${RING_R}"/><circle class="val" id="ringVal" cx="110" cy="110" r="${RING_R}" stroke-dasharray="${RING_C}" stroke-dashoffset="${RING_C * (1 - frac)}"/></svg>
+        <div class="ringc"><div class="big num" id="wornNow">${hm(worn)}</div><div class="lab">${t("今日の装着時間", "Worn today")}${S.al.goal > 0 ? `<br>${t(`目標 ${S.al.goal}時間`, `Goal ${S.al.goal} h`)}` : ""}</div>
+        <div style="margin-top:10px">${out ? `<span class="chip out live"><i></i>${t("外しています", "Out")} <span class="num" id="outNow">${hm(Date.now() - S.wear.out)}</span></span>` : `<span class="chip ok"><i></i>${t("装着中", "Wearing")}</span>`}</div></div></div>
+      ${out ? `<button class="btn main" id="wearBtn">${t("つけた", "Back in")}</button>` : `<button class="btn coral" id="wearBtn">${t("外す", "Take out")}</button>`}
+      ${line ? `<p class="small muted" style="text-align:center;margin-top:12px">${line}</p>` : ""}
+    </section>`);
+    const a = S.al;
+    if (!a.num) h.push(`<section class="card"><h3>${ico("tray")}${t("アライナー", "Aligners")}</h3><p class="muted small" style="margin-bottom:12px">${t("いまの番号と交換の間隔を入れると、交換日をお知らせします。", "Add your current number and interval to see your change days.")}</p><button class="btn soft sm" data-go="set">${t("設定する", "Set up")}</button></section>`);
+    else {
+      const nc = nextChange(), left = nc ? daysBetween(now, nc) : null;
+      h.push(`<section class="card"><h3>${ico("tray")}${t("アライナー", "Aligners")}</h3>
+        <div class="row"><div class="grow"><div class="tray num"><b>${a.num}</b>${a.total ? `<span>/ ${a.total}</span>` : ""}</div><div class="small muted" style="margin-top:4px">${t("いま使っている番号", "Current aligner")}</div></div>
+        <div class="count">${finished() ? `<span class="chip ok">${t("最後の番号", "Last one")}</span>` : nc ? `<b class="num">${left > 0 ? t(`あと${left}日`, plural(left, "day")) : t("今日", "Today")}</b><span class="small muted">${t("次の交換", "Next change")} ${mdw(nc)}</span>` : `<button class="btn soft sm" data-go="set">${t("間隔を入れる", "Add interval")}</button>`}</div></div>
+        ${a.total ? `<div class="prog"><i style="width:${Math.min(100, a.num / a.total * 100)}%"></i></div><div class="small muted" style="margin-top:6px">${finished() ? t("最後の番号です。次の予定は医院で確認しましょう。", "This is your last aligner. Ask your clinic about next steps.") : t(`残り ${a.total - a.num} 枚`, `${a.total - a.num} to go`)}</div>` : ""}
+      </section>`);
+    }
+  }
+  if (S.el.on && S.el.times > 0) {
+    const done = S.el.done[key] || 0;
+    h.push(`<section class="card"><h3>${ico("band")}${t("今日のゴム", "Elastics today")}<span class="grow"></span><span class="num" style="color:var(--ink);font-size:15px">${done} / ${S.el.times}</span></h3>
+      <div class="dots">${Array.from({length: S.el.times}, (_, i) => `<button class="dot num" data-i="${i}" aria-pressed="${i < done}" aria-label="${i + 1}">${i < done ? ico("check", 'stroke-width="2.6"') : i + 1}</button>`).join("")}</div>
+      <p class="small muted" style="margin-top:12px">${t("新しいゴムに替えたらタップ", "Tap each time you put in fresh ones")}</p></section>`);
+  } else if (S.el.on) h.push(`<section class="card"><h3>${ico("band")}${t("今日のゴム", "Elastics today")}</h3><p class="small muted" style="margin-bottom:12px">${t("1日に替える回数を入れると、チェック欄が出ます。", "Set how many times a day you change them to get checkboxes.")}</p><button class="btn soft sm" data-go="band">${t("設定する", "Set up")}</button></section>`);
+  h.push(smileCard());
+  if (S.visit.date) {
+    const vd = parse(S.visit.date), left = daysBetween(now, vd);
+    if (left >= 0) h.push(`<section class="card"><h3>${ico("pin")}${t("次の通院", "Next visit")}</h3><div class="row"><div class="grow"><b style="font-size:20px">${mdw(vd)}</b>${S.visit.time ? `<span class="num muted"> ${S.visit.time}</span>` : ""}${S.visit.note ? `<div class="small muted" style="margin-top:4px;white-space:pre-line">${esc(S.visit.note)}</div>` : ""}</div><span class="chip ${left <= 1 ? "out" : ""}">${left ? t(`あと${left}日`, `in ${plural(left, "day")}`) : t("今日", "Today")}</span></div></section>`);
+  } else h.push(`<section class="card"><h3>${ico("pin")}${t("次の通院", "Next visit")}</h3><button class="btn soft sm" data-go="set">${t("通院日を入れる", "Add a date")}</button></section>`);
+  v.innerHTML = h.join("");
+  bindMascot(); bindInstall(v);
+  const wb = $("wearBtn");
+  if (wb) wb.onclick = () => {
+    const n = Date.now(); if (!S.wear.since) S.wear.since = ymd(new Date(n));
+    if (S.wear.out) { addOut(S.wear.out, n); S.wear.out = null; } else S.wear.out = n;
+    save(); buzz(12); viewHome(v);
+  };
+  const ch = $("changed");
+  if (ch) ch.onclick = () => { S.al.num += 1; S.al.start = ymd(new Date()); S.g.changes++; save(); buzz(20); viewHome(v); };
+  v.querySelectorAll(".dot").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, d = S.el.done[key] || 0; S.el.done[key] = i < d ? i : i + 1; save(); buzz(8); viewHome(v);
+  });
+  v.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { tab = b.dataset.go; scrollTo(0, 0); render(); });
+  v.querySelectorAll("[data-snap]").forEach(b => b.onclick = openCamera);
+  v.querySelectorAll("[data-photos]").forEach(b => b.onclick = () => { tab = "hist"; histSub = "photo"; scrollTo(0, 0); render(); });
+}
+function tick() {   // live numbers on Home without re-rendering
+  if (tab !== "home" || !$("wornNow") || !$("ob").hidden) return;
+  const key = ymd(new Date()), goal = S.al.goal > 0 ? S.al.goal : 24, worn = wornOn(key);
+  $("wornNow").textContent = hm(worn);
+  $("ringVal").setAttribute("stroke-dashoffset", RING_C * (1 - Math.min(1, worn / (goal * 36e5))));
+  if ($("outNow")) $("outNow").textContent = hm(Date.now() - S.wear.out);
+}
+
+// ================= HISTORY =================
+let month = null, picked = null;
+let histSub = "log";
+function viewHist(v) {
+  if (histSub === "photo") return viewPhotos(v);
+  const now = new Date(), today = ymd(now);
+  if (!month) month = new Date(now.getFullYear(), now.getMonth(), 1);
+  const h = [];
+  if (usesAligner()) {
+    const days = Array.from({length: 7}, (_, i) => ymd(addDays(dayStart(now), i - 7))).filter(tracked);
+    const hrs = days.map(k => wornOn(k) / 36e5), g = S.al.goal;
+    const avg = hrs.length ? hrs.reduce((a, b) => a + b, 0) / hrs.length : null;
+    const okN = g > 0 && hrs.length ? `${hrs.filter(x => x >= g).length}/${hrs.length}` : "—";
+    h.push(`<div class="stats">
+      <div class="stat"><b class="num">${avg === null ? "—" : avg.toFixed(1)}</b><span>${t("7日の平均（時間）", "7-day avg (h)")}</span></div>
+      <div class="stat"><b class="num">${okN}</b><span>${t("目標に届いた日", "Days on goal")}</span></div>
+      <div class="stat"><b class="num">${S.al.num || "—"}</b><span>${t("いまの番号", "Aligner no.")}</span></div></div>`);
+    const week = Array.from({length: 7}, (_, i) => addDays(dayStart(now), i - 6));
+    h.push(`<section class="card"><h3>${ico("clock")}${t("この1週間の装着時間", "Wear time, last 7 days")}</h3><div class="bars">${week.map(d => {
+      const k = ymd(d), on = tracked(k), x = on ? wornOn(k) / 36e5 : 0, gr = dayGrade(k);
+      return `<div><b class="${gr === "some" ? "" : gr}" style="height:${on ? Math.max(3, x / 24 * 100) : 0}%"></b><span class="v num">${on ? x.toFixed(1) : "—"}</span><span>${k === today ? t("今日", "Today") : wd(d)}</span></div>`;
+    }).join("")}</div>${S.wear.since ? "" : `<p class="small muted" style="margin-top:10px">${t("ホームの「外す」を使い始めると、ここに記録されます。", "Start using “Take out” on Home and your days appear here.")}</p>`}</section>`);
+  }
+  const y = month.getFullYear(), m = month.getMonth(), first = new Date(y, m, 1), nDays = new Date(y, m + 1, 0).getDate();
+  const title = lang === "ja" ? `${y}年${m + 1}月` : month.toLocaleString("en", {month: "long", year: "numeric"});
+  let cells = WD[lang].map(w => `<div class="wd">${lang === "ja" ? w : w[0]}</div>`).join("") + "<div></div>".repeat(first.getDay());
+  for (let d = 1; d <= nDays; d++) {
+    const k = ymd(new Date(y, m, d)), fut = k > today, gr = usesAligner() ? dayGrade(k) : "";
+    const elDone = !usesAligner() && S.el.on && S.el.times > 0 && k !== today && (S.el.done[k] || 0) >= S.el.times;
+    const cls = [gr || (elDone ? "ok" : ""), k === today ? "today" : "", k === picked ? "sel" : ""].join(" ");
+    cells += `<button class="${cls}" data-k="${k}" ${fut ? "disabled" : ""}><span class="num">${d}</span><i></i></button>`;
+  }
+  const canNext = new Date(y, m + 1, 1) <= now;
+  const legend = usesAligner() ? (S.al.goal > 0 ? `<span><i style="background:var(--main)"></i>${t("目標達成", "On goal")}</span><span><i style="background:var(--coral)"></i>${t("届かず", "Under goal")}</span>` : `<span><i style="background:var(--faint)"></i>${t("記録あり", "Logged")}</span>`)
+    : S.el.on ? `<span><i style="background:var(--main)"></i>${t("ゴムを全部替えた日", "All elastics done")}</span>` : "";
+  h.push(`<section class="card"><div class="mhead"><h4>${title}</h4><button id="mPrev" aria-label="${t("前の月", "Previous month")}">${ico("left")}</button><button id="mNext" aria-label="${t("次の月", "Next month")}" ${canNext ? "" : "disabled"}>${ico("right")}</button></div>
+    <div class="cal">${cells}</div>${legend ? `<div class="legend">${legend}</div>` : ""}<div id="dayInfo"></div></section>`);
+  v.innerHTML = histSeg() + h.join("");
+  bindHistSeg(v);
+  $("mPrev").onclick = () => { month = new Date(y, m - 1, 1); viewHist(v); };
+  $("mNext").onclick = () => { month = new Date(y, m + 1, 1); viewHist(v); };
+  v.querySelectorAll(".cal button[data-k]").forEach(b => b.onclick = () => { picked = picked === b.dataset.k ? null : b.dataset.k; viewHist(v); });
+  if (picked) {
+    const lines = [];
+    if (usesAligner()) lines.push(tracked(picked) ? t(`装着 <b class="num">${dur(wornOn(picked))}</b>　外した時間 <b class="num">${dur(outOn(picked))}</b>`, `Worn <b class="num">${dur(wornOn(picked))}</b> · out <b class="num">${dur(outOn(picked))}</b>`) : t("装着時間の記録はありません", "No wear time logged"));
+    if (S.el.on && S.el.times > 0) lines.push(t(`ゴム <b class="num">${S.el.done[picked] || 0} / ${S.el.times}</b> 回`, `Elastics <b class="num">${S.el.done[picked] || 0} / ${S.el.times}</b>`));
+    $("dayInfo").innerHTML = `<div style="margin-top:14px;padding:14px;border-radius:14px;background:var(--fill)"><b>${mdw(parse(picked))}</b>${lines.map(l => `<div class="small" style="margin-top:4px">${l}</div>`).join("")}</div>`;
+  }
+}
+
+// ================= ELASTICS (teeth diagram) =================
+// Front view: the patient's right is on the viewer's left. Teeth 7..1 | 1..7, upper and lower.
+const TW = [17, 15, 17, 16, 16, 21, 22];   // drawing width by tooth number 1..7
+function layout() {
+  const order = [];
+  for (let n = 7; n >= 1; n--) order.push({side: "R", n});
+  for (let n = 1; n <= 7; n++) order.push({side: "L", n});
+  const gap = 2, sum = order.reduce((a, o) => a + TW[o.n - 1], 0) + gap * 13, k = 340 / sum;
+  let x = 10; return order.map(o => { const w = TW[o.n - 1] * k, r = {...o, x, w, c: x + w / 2}; x += w + gap * k; return r; });
+}
+const LAY = layout();
+const curve = cx => Math.pow((cx - 180) / 170, 2) * 16;   // teeth at the back sit a little further from the bite line
+function toothPath(o, arch) {
+  const h = o.n <= 2 ? 46 : o.n === 3 ? 50 : o.n <= 5 ? 40 : 36, w = o.w, x = o.x, dy = curve(o.c), cusp = o.n === 3 ? 7 : 3;
+  if (arch === "U") {   // gum at the top, biting edge at the bottom
+    const y1 = 88 - dy * .4, y0 = y1 - h;
+    return {d: `M ${x} ${y0 + 6} Q ${x} ${y0} ${x + 6} ${y0} L ${x + w - 6} ${y0} Q ${x + w} ${y0} ${x + w} ${y0 + 6} L ${x + w} ${y1 - 5} Q ${x + w / 2} ${y1 + cusp} ${x} ${y1 - 5} Z`, hook: {x: o.c, y: y1 - 6}, label: y0 + 14};
+  }
+  const y0 = 132 + dy * .4, y1 = y0 + h;   // biting edge at the top, gum at the bottom
+  return {d: `M ${x} ${y1 - 6} Q ${x} ${y1} ${x + 6} ${y1} L ${x + w - 6} ${y1} Q ${x + w} ${y1} ${x + w} ${y1 - 6} L ${x + w} ${y0 + 5} Q ${x + w / 2} ${y0 - cusp} ${x} ${y0 + 5} Z`, hook: {x: o.c, y: y0 + 6}, label: y1 - 8};
+}
+let pick = null;
+const tid = (arch, side, n) => `${arch}${side}${n}`;
+function hookOf(id) { const o = LAY.find(z => z.side === id[1] && z.n === +id.slice(2)); return toothPath(o, id[0]).hook; }
+function nameOf(id) {
+  const side = id[1] === "R" ? t("右", "right") : t("左", "left"), arch = id[0] === "U" ? t("上", "upper") : t("下", "lower");
+  return t(`${side}${arch}の${id.slice(2)}番`, `${arch} ${side} ${id.slice(2)}`);
+}
+function viewBand(v) {
+  const on = S.el.on;
+  v.innerHTML = `
+  <div class="gl"><div class="gi"><span class="grow">${t("顎間ゴムを使う", "I wear elastics")}</span><button class="sw" role="switch" id="elOn" aria-checked="${on}" aria-label="${t("顎間ゴムを使う", "I wear elastics")}"></button></div></div>
+  ${on ? `
+    <section class="card" style="margin-top:14px;padding:14px 10px 12px">
+      <svg class="teeth" id="teeth" viewBox="0 0 360 220" role="img" aria-label="${t("歯の図", "Teeth diagram")}"></svg>
+      <div class="row small muted" style="justify-content:space-between;padding:0 6px"><span>${t("← 右", "← Right")}</span><span>${t("正面から見た図", "Front view")}</span><span>${t("左 →", "Left →")}</span></div>
+      <p class="hint" id="hint"></p>
+      ${S.el.lines.length ? `<div style="text-align:center;margin-top:6px"><button class="link small" id="elClear">${t("線をすべて消す", "Clear all")}</button></div>` : ""}
+    </section>
+    <div class="glh">${t("ゴムの内容", "Details")}</div>
+    <div class="gl">
+      <label class="gi"><span class="grow">${t("1日に替える回数", "Fresh ones per day")}</span><input type="number" inputmode="numeric" min="0" max="8" id="elTimes" value="${S.el.times ?? ""}" placeholder="—"><span class="unit">${t("回", "×")}</span></label>
+      <label class="gi"><span class="grow">${t("種類・サイズ", "Type / size")}</span><input id="elSize" value="${esc(S.el.size)}" placeholder="${t("医院で聞いた名前", "As your clinic named it")}" style="width:55%"></label>
+      <div class="gi"><textarea id="elNote" rows="2" placeholder="${t("メモ（例：寝るときだけ）", "Notes (e.g. at night only)")}">${esc(S.el.note)}</textarea></div>
+    </div>
+    <p class="glf">${t("掛け方・回数・サイズは、通っている医院の指示どおりに入れてください。", "Enter exactly what your own clinic told you.")}</p>` : `<p class="glf" style="padding-top:10px">${t("オンにすると、掛け方の図と毎日のチェック欄が使えます。", "Turn on to get a pattern diagram and daily checks.")}</p>`}`;
+  $("elOn").onclick = () => { S.el.on = !S.el.on; save(); viewBand(v); };
+  if (!on) return;
+  drawTeeth();
+  $("elTimes").onchange = e => { S.el.times = e.target.value === "" ? null : Math.max(0, Math.min(8, Math.round(+e.target.value))); e.target.value = S.el.times ?? ""; save(); };
+  $("elSize").oninput = e => { S.el.size = e.target.value; save(); };
+  $("elNote").oninput = e => { S.el.note = e.target.value; save(); };
+  if ($("elClear")) $("elClear").onclick = () => { if (confirm(t("描いた線をすべて消しますか？", "Clear every band?"))) { S.el.lines = []; pick = null; save(); viewBand(v); } };
+}
+function drawTeeth() {
+  const svg = $("teeth"); let h = `<line x1="180" y1="26" x2="180" y2="196" stroke="var(--sep)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+  for (const arch of ["U", "L"]) for (const o of LAY) {
+    const id = tid(arch, o.side, o.n), p = toothPath(o, arch);
+    h += `<g class="tooth${pick === id ? " sel" : ""}" data-id="${id}"><path d="${p.d}"/><text x="${o.c}" y="${p.label}">${o.n}</text></g>`;
+  }
+  h += `<text x="180" y="16" text-anchor="middle" font-size="11" fill="var(--soft)" font-weight="600">${t("上", "UPPER")}</text><text x="180" y="212" text-anchor="middle" font-size="11" fill="var(--soft)" font-weight="600">${t("下", "LOWER")}</text>`;
+  S.el.lines.forEach((ln, i) => {
+    const a = hookOf(ln[0]), b = hookOf(ln[1]);
+    h += `<line class="band" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><circle class="hook" cx="${a.x}" cy="${a.y}" r="3.6"/><circle class="hook" cx="${b.x}" cy="${b.y}" r="3.6"/><line class="bandhit" data-i="${i}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
+  });
+  svg.innerHTML = h;
+  $("hint").innerHTML = pick ? t(`<b>${nameOf(pick)}</b> を選びました。反対側の歯をタップ`, `<b>${nameOf(pick)}</b> selected. Tap the tooth at the other end`)
+    : S.el.lines.length ? S.el.lines.map(l => `${nameOf(l[0])} – ${nameOf(l[1])}`).join("<br>") : t("ゴムを掛ける歯を 2 本、順にタップ", "Tap the two teeth the elastic goes between");
+  svg.querySelectorAll(".tooth").forEach(g => g.onclick = () => {
+    const id = g.dataset.id;
+    if (!pick) pick = id; else if (pick === id) pick = null; else { S.el.lines.push([pick, id]); pick = null; save(); buzz(10); return viewBand($("view")); }
+    drawTeeth();
+  });
+  svg.querySelectorAll(".bandhit").forEach(l => l.onclick = () => {
+    if (confirm(t("このゴムを消しますか？", "Remove this elastic?"))) { S.el.lines.splice(+l.dataset.i, 1); save(); viewBand($("view")); }
+  });
+}
+
+// ================= SETTINGS =================
+const alRows = () => `
+      <label class="gi"><span class="grow">${t("いまの番号", "Current number")}</span><input type="number" inputmode="numeric" min="1" data-al="num" value="${S.al.num ?? ""}" placeholder="—"></label>
+      <label class="gi"><span class="grow">${t("全部で", "Total")}</span><input type="number" inputmode="numeric" min="1" data-al="total" value="${S.al.total ?? ""}" placeholder="—"><span class="unit">${t("枚", "")}</span></label>
+      <label class="gi"><span class="grow">${t("使い始めた日", "Started on")}</span><input type="date" data-al="start" value="${S.al.start}"></label>
+      <label class="gi"><span class="grow">${t("交換の間隔", "Change every")}</span><input type="number" inputmode="numeric" min="1" data-al="days" value="${S.al.days ?? ""}" placeholder="—"><span class="unit">${t("日", "days")}</span></label>
+      <label class="gi"><span class="grow">${t("1日の装着目標", "Daily wear goal")}</span><input type="number" inputmode="decimal" min="1" max="24" step="0.5" data-al="goal" value="${S.al.goal ?? ""}" placeholder="—"><span class="unit">${t("時間", "h")}</span></label>`;
+function bindAl(root, after) {
+  root.querySelectorAll("[data-al]").forEach(inp => inp.onchange = () => {
+    const k = inp.dataset.al;
+    if (k === "start") S.al.start = inp.value;
+    else S.al[k] = inp.value === "" ? null : k === "goal" ? Math.max(0.5, Math.min(24, +inp.value)) : Math.max(1, Math.round(+inp.value));
+    if (k === "num" && S.al.num && !S.al.start) S.al.start = ymd(new Date());
+    save(); if (after) after();
+  });
+}
+function viewSet(v) {
+  const al = usesAligner();
+  v.innerHTML = `
+  <div class="glh">${t("治療", "Treatment")}</div>
+  <div class="gl"><div class="gi"><span class="grow">${t("治療の種類", "Type")}</span><div class="seg" style="width:60%"><button data-type="aligner" aria-pressed="${al}">${t("アライナー", "Aligners")}</button><button data-type="none" aria-pressed="${!al}">${t("ワイヤー", "Braces")}</button></div></div></div>
+  ${al ? `<div class="glh">${t("アライナー", "Aligners")}</div><div class="gl">${alRows()}</div>
+    <p class="glf">${t("番号・間隔・時間は、通っている医院の指示どおりに入れてください。", "Use the numbers your own clinic gave you.")}</p>` : ""}
+  <div class="glh">${t("次の通院", "Next visit")}</div>
+  <div class="gl">
+    <label class="gi"><span class="grow">${t("日付", "Date")}</span><input type="date" data-v="date" value="${S.visit.date}"></label>
+    <label class="gi"><span class="grow">${t("時刻", "Time")}</span><input type="time" data-v="time" value="${S.visit.time}"></label>
+    <div class="gi"><textarea data-v="note" rows="2" placeholder="${t("聞きたいこと・メモ", "Questions to ask / notes")}">${esc(S.visit.note)}</textarea></div>
+  </div>
+  <div class="glh">${t("お知らせ", "Reminders")}</div>
+  <div class="gl"><button class="gi act" id="ics">${ico("cal", 'style="width:22px;height:22px"')}<span class="grow">${t("交換日と通院日をカレンダーに追加", "Add change days & visit to Calendar")}</span></button></div>
+  <p class="glf">${t("スマホのカレンダーに予定が入り、当日の朝 8 時に通知されます（時刻つきの通院は 2 時間前）。", "Events go into your phone's calendar with an alert at 8 am (2 h before a timed visit).")}</p>
+  <div class="glh">${t("データ", "Data")}</div>
+  <div class="gl">
+    <button class="gi" id="exp"><span class="grow">${t("バックアップを保存", "Save a backup")}</span><span class="chev">${ico("right", 'style="width:18px;height:18px"')}</span></button>
+    <button class="gi" id="imp"><span class="grow">${t("バックアップから戻す", "Restore from backup")}</span><span class="chev">${ico("right", 'style="width:18px;height:18px"')}</span></button>
+    <input type="file" id="impFile" accept="application/json,.json" hidden>
+  </div>
+  <p class="glf">${t("記録と写真はこのスマホの中だけに保存され、どこにも送られません。機種変更のときはバックアップを使ってください（写真はバックアップに入らないので、残したい写真は「記録」の笑顔の写真から1枚ずつ保存してください）。", "Your log and photos stay on this phone and are never sent anywhere. Use a backup when you change phones (photos are not in the backup: save the ones you want from History → Smile photos).")}</p>
+  <div class="glh">${t("表示", "Display")}</div>
+  <div class="gl"><div class="gi"><span class="grow">${t("言語", "Language")}</span><div class="seg" style="width:50%"><button data-lang="ja" aria-pressed="${lang === "ja"}">日本語</button><button data-lang="en" aria-pressed="${lang === "en"}">English</button></div></div></div>
+  <div class="glh">${t("このアプリについて", "About")}</div>
+  <div class="gl"><div class="gi" style="display:block;padding:14px 16px"><p class="small">${t("治療の内容は、通っている医院の指示を優先してください。このアプリは記録用で、診断や治療の判断はしません。", "Always follow your own clinic's instructions. This app is a log: it does not diagnose or give treatment advice.")}</p>
+    <p class="small muted" style="margin-top:8px">${t("制作：矯正歯科医 中本 美嗣", "Made by orthodontist Yoshitsugu Nakamoto, PhD")} · <a class="link" href="../">${t("プロフィール", "Profile")}</a> · <a class="link" href="https://www.instagram.com/yoshitsugu_nakamoto_phd_ortho/">Instagram</a></p></div></div>
+  <div class="gl" style="margin-top:22px"><button class="gi danger" id="reset">${t("すべての記録を消す", "Erase all data")}</button></div>`;
+  v.querySelectorAll("[data-type]").forEach(b => b.onclick = () => { S.type = b.dataset.type; save(); viewSet(v); });
+  v.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  bindAl(v, () => viewSet(v));
+  v.querySelectorAll("[data-v]").forEach(inp => inp[inp.tagName === "TEXTAREA" ? "oninput" : "onchange"] = () => { S.visit[inp.dataset.v] = inp.value; save(); });
+  $("ics").onclick = exportIcs;
+  $("exp").onclick = () => download(`ortho-notebook-${ymd(new Date())}.json`, JSON.stringify(S, null, 1), "application/json");
+  $("imp").onclick = () => $("impFile").click();
+  $("impFile").onchange = importBackup;
+  $("reset").onclick = () => {
+    if (!confirm(t("すべての記録と設定を消します。元に戻せません。よろしいですか？", "This erases every log and setting and cannot be undone. Continue?"))) return;
+    S = BLANK(); save(); tab = "home"; month = picked = pick = null; clearPhotos(); startOnboarding();
+  };
+}
+
+// ================= calendar file & backup =================
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const icsText = s => s.replace(/[\\,;]/g, m => "\\" + m).replace(/\n/g, "\\n");
+const icsDate = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+function exportIcs() {
+  const ev = [], stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  // trig: minutes; >= 0 = after the start of an all-day event (480 = 8:00), < 0 = before a timed event
+  const add = (uid, start, end, title, desc, trig) => ev.push(["BEGIN:VEVENT", `UID:${uid}@ortho-notebook`, `DTSTAMP:${stamp}`, start, end, `SUMMARY:${icsText(title)}`,
+    desc ? `DESCRIPTION:${icsText(desc)}` : "", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsText(title)}`, trig >= 0 ? `TRIGGER:PT${trig}M` : `TRIGGER:-PT${-trig}M`, "END:VALARM", "END:VEVENT"].filter(Boolean).join("\r\n"));
+  if (usesAligner()) changeDates().forEach(c => add(`aligner-${c.n}-${icsDate(c.date)}`, `DTSTART;VALUE=DATE:${icsDate(c.date)}`, `DTEND;VALUE=DATE:${icsDate(addDays(c.date, 1))}`, t(`アライナー ${c.n}番に交換`, `Switch to aligner ${c.n}`), "", 480));
+  if (S.visit.date) {
+    const d = parse(S.visit.date);
+    if (S.visit.time) {
+      const [hh, mm] = S.visit.time.split(":").map(Number), s = new Date(d); s.setHours(hh, mm); const e = new Date(+s + 36e5);
+      const loc = x => `${icsDate(x)}T${pad(x.getHours())}${pad(x.getMinutes())}00`;
+      add(`visit-${icsDate(d)}`, `DTSTART:${loc(s)}`, `DTEND:${loc(e)}`, t("矯正の通院", "Orthodontic visit"), S.visit.note, -120);
+    } else add(`visit-${icsDate(d)}`, `DTSTART;VALUE=DATE:${icsDate(d)}`, `DTEND;VALUE=DATE:${icsDate(addDays(d, 1))}`, t("矯正の通院", "Orthodontic visit"), S.visit.note, 480);
+  }
+  if (!ev.length) { alert(t("先にアライナーの番号・間隔か、通院日を入れてください。", "Add your aligner number and interval, or a visit date, first.")); return; }
+  download("ortho-notebook.ics", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ortho Notebook//EN", "CALSCALE:GREGORIAN", ...ev, "END:VCALENDAR"].join("\r\n") + "\r\n", "text/calendar");
+}
+async function importBackup(e) {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || typeof d !== "object" || !d.al || !d.wear || !d.el) throw 0;
+    if (!confirm(t("いまの記録を、このバックアップで置き換えますか？", "Replace the current log with this backup?"))) return;
+    store.set(KEY, JSON.stringify(d)); S = loadState(); S.setup = true; save(); render();
+  } catch (_) { alert(t("このファイルは読み込めませんでした。", "Could not read this file.")); }
+}
+
+// ================= onboarding =================
+let ob = 0;   // 0 welcome, 1 type, 2 aligner, 3 elastics
+function startOnboarding() { ob = 0; $("ob").hidden = false; renderOb(); }
+function renderOb() {
+  const el = $("obIn"), al = usesAligner(), seq = al ? [0, 1, 2, 3] : [0, 1, 3], pos = seq.indexOf(ob);
+  const dots = `<div class="stepdots">${seq.map((s, i) => `<i class="${i === pos ? "on" : ""}"></i>`).join("")}</div>`;
+  const next = () => { ob = seq[Math.min(seq.length - 1, pos + 1)]; renderOb(); };
+  let h = "";
+  if (ob === 0) h = `<div class="toplang"><div class="seg"><button data-lang="ja" aria-pressed="${lang === "ja"}">JP</button><button data-lang="en" aria-pressed="${lang === "en"}">EN</button></div></div>
+    <div class="hero"><img src="../nakamon.png" alt=""></div>
+    <h2>${t("矯正治療を、毎日もっとかんたんに。", "Orthodontic treatment, made easier every day.")}</h2>
+    <p class="lead">${t("治療中にやることを、ひとつの画面で。", "Everything you need to do, on one screen.")}</p>
+    <div class="feat">
+      <div>${ico("tray")}<p><b>${t("アライナーの交換日", "Aligner change days")}</b><span>${t("何曜日に何番へ替えるかがすぐ分かる", "See which day and which number")}</span></p></div>
+      <div>${ico("clock")}<p><b>${t("装着時間の記録", "Wear time")}</b><span>${t("外す・つけるをタップするだけ", "Just tap out and in")}</span></p></div>
+      <div>${ico("band")}<p><b>${t("ゴムの掛け方とチェック", "Elastics")}</b><span>${t("掛け方を図で残して、毎日チェック", "Save the pattern, tick them off daily")}</span></p></div>
+      <div>${ico("lock")}<p><b>${t("データはスマホの中だけ", "Private by design")}</b><span>${t("登録なし。どこにも送りません", "No sign-up. Nothing leaves your phone")}</span></p></div>
+    </div>
+    <div class="foot"><button class="btn main" data-next>${t("はじめる", "Get started")}</button></div>`;
+  if (ob === 1) h = `${dots}<h2>${t("どの矯正をしていますか？", "What are you wearing?")}</h2><p class="lead">${t("あとで設定から変えられます。", "You can change this later in Settings.")}</p>
+    <button class="opt" data-type="aligner" aria-pressed="${al}">${ico("tray")}<p><b>${t("マウスピース（アライナー）", "Clear aligners")}</b><span>${t("透明なマウスピースを替えていく矯正", "Clear trays you switch over time")}</span></p></button>
+    <button class="opt" data-type="none" aria-pressed="${!al}">${ico("wire")}<p><b>${t("ワイヤー矯正", "Braces")}</b><span>${t("表側・裏側の装置", "Fixed brackets and wires")}</span></p></button>
+    <div class="foot"><button class="btn main" data-next>${t("次へ", "Next")}</button></div>`;
+  if (ob === 2) h = `${dots}<h2>${t("アライナーについて", "Your aligners")}</h2><p class="lead">${t("医院で言われたとおりに入れてください。わからない所は空欄で大丈夫です。", "Enter what your clinic told you. Leave blanks if unsure.")}</p>
+    <div class="gl">${alRows()}</div>
+    <div class="foot"><button class="btn main" data-next>${t("次へ", "Next")}</button><button class="skip" data-next>${t("あとで入れる", "Skip for now")}</button></div>`;
+  if (ob === 3) h = `${dots}<h2>${t("顎間ゴムを使っていますか？", "Do you wear elastics?")}</h2><p class="lead">${t("上下の歯にかける小さなゴムです。", "Small rubber bands between upper and lower teeth.")}</p>
+    <button class="opt" data-el="1" aria-pressed="${S.el.on}">${ico("band")}<p><b>${t("使っている", "Yes")}</b><span>${t("掛け方の図と、毎日のチェック欄が使えます", "Get a pattern diagram and daily checks")}</span></p></button>
+    <button class="opt" data-el="0" aria-pressed="${!S.el.on}">${ico("check")}<p><b>${t("いまは使っていない", "Not now")}</b><span>${t("あとで追加できます", "You can add them later")}</span></p></button>
+    <div class="foot"><button class="btn main" id="obDone">${t("はじめる", "Start")}</button></div>`;
+  el.innerHTML = h; el.className = "in"; void el.offsetWidth; el.className = "in fade";
+  el.querySelectorAll("[data-next]").forEach(b => b.onclick = next);
+  el.querySelectorAll("[data-type]").forEach(b => b.onclick = () => { S.type = b.dataset.type; save(); renderOb(); });
+  el.querySelectorAll("[data-el]").forEach(b => b.onclick = () => { S.el.on = b.dataset.el === "1"; save(); renderOb(); });
+  el.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  bindAl(el);
+  if (ob === 2 && !S.al.start) { S.al.start = ymd(new Date()); save(); el.querySelector('[data-al="start"]').value = S.al.start; }
+  if ($("obDone")) $("obDone").onclick = () => {
+    S.setup = true; save(); $("ob").hidden = true;
+    tab = S.el.on && !usesAligner() ? "band" : "home"; render();
+  };
+}
+
+
+// ================= mini game: Nakamon's brushing catch =================
+// Catch toothbrushes and teeth, dodge the sweets. 30 seconds, 3 lives.
+const GOOD = [{e: "🪥", p: 1, w: 5}, {e: "🦷", p: 1, w: 4}, {e: "⭐", p: 3, w: 1}];
+const BAD = [{e: "🍬"}, {e: "🍭"}, {e: "🍩"}, {e: "🥤"}];
+const naImg = new Image(); naImg.src = "../nakamon.png";
+let G = null;
+function openGame() {
+  const el = $("game"); el.hidden = false;
+  el.innerHTML = `<canvas id="gc"></canvas><div class="ghud" id="ghud" hidden><span class="sc" id="gScore">0</span><span class="lv" id="gLives"></span><span class="tm" id="gTime">30</span></div><button class="gclose" id="gClose" aria-label="${t("閉じる", "Close")}">×</button><div class="gpanel" id="gPanel"></div>`;
+  $("gClose").onclick = closeGame;
+  const cv = $("gc");
+  const move = e => { if (!G) return; const r = cv.getBoundingClientRect(); G.tx = (e.clientX - r.left) / r.width * G.W; };
+  cv.addEventListener("pointerdown", move); cv.addEventListener("pointermove", move);
+  window.addEventListener("keydown", gameKey);
+  resizeGame(); window.addEventListener("resize", resizeGame);
+  gamePanel("intro");
+}
+function gameKey(e) { if (!G || G.state !== "play") return; if (e.key === "ArrowLeft") G.tx -= 60; if (e.key === "ArrowRight") G.tx += 60; if (e.key === "Escape") closeGame(); }
+function resizeGame() {
+  const cv = $("gc"); if (!cv) return;
+  const d = Math.min(2, window.devicePixelRatio || 1), r = cv.getBoundingClientRect();
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  const ctx = cv.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0);
+  G = Object.assign(G || {}, {ctx, W: r.width, H: r.height});
+  if (G.px === undefined) { G.px = G.tx = r.width / 2; }
+  if (G.state !== "play") drawGame();
+}
+function closeGame() {
+  if (G) cancelAnimationFrame(G.raf);
+  G = null; window.removeEventListener("keydown", gameKey); window.removeEventListener("resize", resizeGame);
+  $("game").hidden = true; $("game").innerHTML = ""; $("game").style.background = ""; $("game").className = "game";
+  if (tab === "naka") render();
+}
+function gamePanel(kind) {
+  const best = S.g.best.catch, P = $("gPanel"); P.hidden = false; $("ghud").hidden = kind !== "play";
+  if (kind === "intro") P.innerHTML = `<div class="box"><img src="../nakamon.png" alt=""><h2>${t("ナカモンのはみがきキャッチ", "Nakamon's Brush Catch")}</h2>
+    <p>${t("指で左右に動かして、ナカモンでキャッチ！ 5連続で得点2倍、10連続で3倍。", "Slide to move Nakamon and catch! 5 in a row doubles points, 10 triples them.")}</p>
+    <div class="rules"><div><span>🪥🦷</span>${t("+1点", "+1")}</div><div><span>⭐</span>${t("+3点", "+3")}</div><div><span>🍬🥤</span>${t("よけて！", "Dodge!")}</div></div>
+    <button class="btn main" id="gGo">${t("スタート", "Start")}</button>${best ? `<p style="margin-top:12px">${t("ハイスコア", "Best")} <b class="num">${best}</b></p>` : ""}</div>`;
+  if (kind === "over") {
+    const sc = G.score, isBest = sc > best; if (isBest) { S.g.best.catch = sc; save(); }
+    const msg = sc >= 40 ? t("すごすぎ！ はみがきマスターだワン！", "Incredible! A true brushing master!") : sc >= 20 ? t("やるね！ 歯もよろこんでるよ", "Nice! Your teeth are happy!") : t("おしい！ もう一回いってみよう", "So close! Try again!");
+    P.innerHTML = `<div class="box"><img src="../nakamon.png" alt=""><h2>${G.lives <= 0 ? t("ゲームオーバー", "Game over") : t("タイムアップ！", "Time's up!")}</h2>
+      <div class="big">${sc}</div><p>${isBest ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)}</p><p style="color:var(--ink);font-weight:600;margin:10px 0 18px">${msg}</p>
+      <button class="btn main" id="gGo">${t("もう一回", "Play again")}</button><button class="btn soft" id="gBack">${t("ホームにもどる", "Back to Home")}</button></div>`;
+    $("gBack").onclick = closeGame;
+  }
+  $("gGo").onclick = startGame;
+}
+function startGame() {
+  $("gPanel").hidden = true; $("ghud").hidden = false;
+  Object.assign(G, {state: "play", score: 0, lives: 3, time: 30, items: [], pops: [], parts: [], combo: 0, spawn: 0, shake: 0, last: performance.now(), hit: 0, vx: 0});
+  G.px = G.tx = G.W / 2; hud();
+  const loop = now => { if (!G || G.state !== "play") return; stepGame(Math.min(.05, (now - G.last) / 1000)); G.last = now; drawGame(); G.raf = requestAnimationFrame(loop); };
+  G.raf = requestAnimationFrame(loop);
+}
+function hud() { $("gScore").textContent = G.score; $("gLives").textContent = "❤️".repeat(Math.max(0, G.lives)) + "🤍".repeat(Math.max(0, 3 - G.lives)); $("gTime").textContent = Math.ceil(G.time); }
+function burst(x, y, cols, n) { for (let i = 0; i < n; i++) { const a = -Math.PI * Math.random(), v = 80 + Math.random() * 160; G.parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + Math.random() * 3, c: cols[i % cols.length], a: 1}); } }
+const comboMul = n => n >= 10 ? 3 : n >= 5 ? 2 : 1;
+function stepGame(dt) {
+  const g = G, level = 1 + (30 - g.time) / 15;   // 1 → 3 over the round
+  g.time -= dt; g.shake = Math.max(0, g.shake - dt); g.hit = Math.max(0, g.hit - dt);
+  const prev = g.px; g.px += (Math.max(40, Math.min(g.W - 40, g.tx)) - g.px) * Math.min(1, dt * 12); g.vx = (g.px - prev) / Math.max(dt, .001);
+  g.spawn -= dt;
+  if (g.spawn <= 0) {
+    g.spawn = (.75 - Math.min(.4, level * .13)) * (.7 + Math.random() * .6);
+    const bad = Math.random() < .28 + level * .06, pool = bad ? BAD : GOOD;
+    let k = bad ? pool[Math.floor(Math.random() * pool.length)] : null;
+    if (!bad) { let r = Math.random() * 10; for (const x of GOOD) { r -= x.w; if (r <= 0) { k = x; break; } } k = k || GOOD[0]; }
+    g.items.push({...k, bad, x: 24 + Math.random() * (g.W - 48), y: -30, vy: (50 + Math.random() * 60) * (.8 + level * .2), vx: (Math.random() - .5) * 50, grav: 230 * (.7 + level * .3), r: Math.random() * 6, spin: (Math.random() - .5) * 4});
+  }
+  const size = Math.min(96, g.W * .24), py = g.H - size * 1.1 - 10;
+  for (const it of g.items) {
+    it.vy += it.grav * dt; it.y += it.vy * dt; it.x += it.vx * dt; it.r += it.spin * dt;
+    if (it.x < 20 || it.x > g.W - 20) { it.vx *= -1; it.x = Math.max(20, Math.min(g.W - 20, it.x)); }
+    if (!it.done && it.y > py && it.y < py + size * .55 && Math.abs(it.x - g.px) < size * .55) {
+      it.done = true;
+      if (it.bad) { g.lives--; g.combo = 0; g.shake = .3; g.hit = .4; buzz(40); burst(it.x, py, ["#ff6b5b", "#ffb199", "#b8322a"], 14); g.pops.push({x: it.x, y: py, s: "💥", c: "#ff6b5b", a: 1}); }
+      else { g.combo++; const pts = it.p * comboMul(g.combo); g.score += pts; buzz(8); burst(it.x, py, ["#ffffff", "#9fe8cf", "#ffd75e"], 10); g.pops.push({x: it.x, y: py, s: `+${pts}`, c: pts > it.p ? "#f2a33a" : "#1f8a6c", a: 1}); }
+    }
+    if (!it.done && !it.bad && it.y > g.H - 24) { it.done = true; if (g.combo >= 5) g.pops.push({x: it.x, y: g.H - 50, s: t("コンボ切れ", "Combo lost"), c: "#6b7672", a: 1}); g.combo = 0; }
+  }
+  g.items = g.items.filter(it => !it.done && it.y < g.H + 40);
+  for (const p of g.parts) { p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a -= dt * 1.7; } g.parts = g.parts.filter(p => p.a > 0);
+  for (const p of g.pops) { p.y -= 60 * dt; p.a -= dt * 1.6; }
+  g.pops = g.pops.filter(p => p.a > 0);
+  hud();
+  if (g.lives <= 0 || g.time <= 0) { g.state = "over"; g.time = Math.max(0, g.time); hud(); drawGame(); setTimeout(() => G && gamePanel("over"), 250); }
+}
+function bathroom(c, W, H) {   // tiled wall and a counter, lit from the top left
+  const wall = c.createLinearGradient(0, 0, 0, H); wall.addColorStop(0, "#f5f8f9"); wall.addColorStop(1, "#d9e3e6"); c.fillStyle = wall; c.fillRect(0, 0, W, H);
+  const s = 46; c.strokeStyle = "rgba(110,135,145,.22)"; c.lineWidth = 1.5; c.beginPath();
+  for (let x = (W % s) / 2; x < W; x += s) { c.moveTo(x, 0); c.lineTo(x, H - 30); }
+  for (let y = s; y < H - 30; y += s) { c.moveTo(0, y); c.lineTo(W, y); }
+  c.stroke();
+  const lg = c.createRadialGradient(W * .15, -20, 10, W * .15, -20, H * .95); lg.addColorStop(0, "rgba(255,255,255,.7)"); lg.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, H);
+  const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .4, W / 2, H / 2, Math.max(W, H) * .8); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(40,60,70,.18)"); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  const ct = c.createLinearGradient(0, H - 30, 0, H); ct.addColorStop(0, "#d9cbb2"); ct.addColorStop(.12, "#f0e6d4"); ct.addColorStop(1, "#bca783"); c.fillStyle = ct; c.fillRect(0, H - 30, W, 30);
+  c.fillStyle = "rgba(0,0,0,.14)"; c.fillRect(0, H - 31, W, 2);
+}
+function drawGame() {
+  const g = G; if (!g) return; const c = g.ctx; c.clearRect(0, 0, g.W, g.H);
+  c.save(); if (g.shake > 0) c.translate((Math.random() - .5) * 10, (Math.random() - .5) * 6);
+  bathroom(c, g.W, g.H);
+  c.textAlign = "center"; c.textBaseline = "middle";
+  for (const it of g.items || []) {
+    c.save(); c.translate(it.x, it.y); c.rotate(it.r);
+    if (it.bad) { c.shadowColor = "rgba(230,50,30,.85)"; c.shadowBlur = 16; } else { c.shadowColor = "rgba(0,0,0,.35)"; c.shadowBlur = 8; c.shadowOffsetY = 6; }
+    c.font = `42px ${EMOJI}`; c.fillStyle = "#000"; c.fillText(it.e, 0, 2); c.restore();
+  }
+  const size = Math.min(96, g.W * .24);
+  if (naImg.complete && naImg.naturalWidth) {
+    const w = size, h = w * naImg.naturalHeight / naImg.naturalWidth, bob = g.state === "play" ? Math.sin(performance.now() / 120) * 2 : 0, tilt = Math.max(-.2, Math.min(.2, (g.vx || 0) / 1500));
+    c.fillStyle = "rgba(0,0,0,.18)"; c.beginPath(); c.ellipse(g.px, g.H - 20, w * .42, 6, 0, 0, 7); c.fill();
+    c.save(); c.globalAlpha = g.hit > 0 && Math.floor(g.hit * 20) % 2 ? .4 : 1; c.translate(g.px, g.H - 18 + bob); c.rotate(tilt); c.drawImage(naImg, -w / 2, -h, w, h); c.restore();
+  }
+  for (const p of g.parts || []) { c.globalAlpha = Math.max(0, p.a); c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
+  c.globalAlpha = 1;
+  for (const p of g.pops || []) { c.globalAlpha = Math.max(0, p.a); c.font = `800 26px ${FF()}`; c.lineWidth = 4; c.strokeStyle = "rgba(255,255,255,.9)"; c.strokeText(p.s, p.x, p.y); c.fillStyle = p.c; c.fillText(p.s, p.x, p.y); }
+  c.globalAlpha = 1;
+  if (g.combo >= 3 && g.state === "play") { const m = comboMul(g.combo); c.font = `800 22px ${FF()}`; c.lineWidth = 4; c.strokeStyle = "rgba(255,255,255,.9)"; const s = `${g.combo} COMBO${m > 1 ? `  ×${m}` : ""}`; c.strokeText(s, g.W / 2, 118); c.fillStyle = m > 1 ? "#e08a12" : "#1f8a6c"; c.fillText(s, g.W / 2, 118); }
+  c.restore();
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && G && G.state === "play") { G.last = performance.now(); } });
+
+
+// ================= rewards: points, outfits, badges =================
+// Points: +10 for each past day the app was opened and the aligners were worn 20 h or more; +5 for each past day all elastics were changed.
+const PT_DAY = 10, PT_EL = 5, WEAR_H = 20;
+const GAMES = [
+  {id: "catch", e: "🪥", ja: "はみがきキャッチ", en: "Brush Catch", dj: "落ちてくる歯ブラシをキャッチ。連続でコンボ", de: "Catch the brushes. Chain catches for combos", cost: 0},
+  {id: "germ", e: "🦷", ja: "プラークバスター", en: "Plaque Buster", dj: "むし歯になる前にプラークを落とす", de: "Clear plaque before it becomes a cavity", cost: 120},
+  {id: "darts", e: "🎯", ja: "ダーツ", en: "Darts", dj: "カウントアップ 8ラウンド24投", de: "Count-up, 8 rounds of 3 darts", cost: 150},
+  {id: "pool", e: "🎱", ja: "ビリヤード", en: "Billiards", dj: "9個のボールを少ない打数で落とす", de: "Pot all nine balls in the fewest shots", cost: 200},
+  {id: "memory", e: "🃏", ja: "トランプ神経衰弱", en: "Concentration", dj: "同じ数字のカードをそろえる", de: "Match cards of the same rank", cost: 250},
+];
+const BADGES = [
+  {id: "first20", e: "🌱", ja: "はじめの一歩", en: "First step", dj: "20時間以上の日 1日", de: "First 20 h+ day", ok: s => s.days >= 1},
+  {id: "streak3", e: "🔥", ja: "3日連続", en: "3 in a row", dj: "20時間以上を3日連続", de: "20 h+ three days running", ok: s => s.streak >= 3},
+  {id: "streak7", e: "🔥", ja: "1週間連続", en: "Week streak", dj: "20時間以上を7日連続", de: "20 h+ seven days running", ok: s => s.streak >= 7},
+  {id: "streak30", e: "🏆", ja: "1か月連続", en: "Month streak", dj: "20時間以上を30日連続", de: "20 h+ thirty days running", ok: s => s.streak >= 30},
+  {id: "days30", e: "📅", ja: "コツコツ30日", en: "30 good days", dj: "20時間以上の日 累計30日", de: "30 days of 20 h+ in total", ok: s => s.days >= 30},
+  {id: "days100", e: "💯", ja: "コツコツ100日", en: "100 good days", dj: "20時間以上の日 累計100日", de: "100 days of 20 h+ in total", ok: s => s.days >= 100},
+  {id: "elastic7", e: "🎯", ja: "ゴム名人", en: "Elastic pro", dj: "ゴムを全部替えた日 7日", de: "All elastics done on 7 days", ok: s => s.elDays >= 7},
+  {id: "tray5", e: "🦷", ja: "交換 5回", en: "5 changes", dj: "アライナー交換 5回", de: "Changed aligners 5 times", ok: s => S.g.changes >= 5},
+  {id: "tray10", e: "✨", ja: "交換 10回", en: "10 changes", dj: "アライナー交換 10回", de: "Changed aligners 10 times", ok: s => S.g.changes >= 10},
+  {id: "tray20", e: "🎉", ja: "交換 20回", en: "20 changes", dj: "アライナー交換 20回", de: "Changed aligners 20 times", ok: s => S.g.changes >= 20},
+  {id: "catch40", e: "🧺", ja: "キャッチ名人", en: "Catch master", dj: "はみがきキャッチで40点", de: "40 in Brush Catch", ok: s => S.g.best.catch >= 40},
+  {id: "germ30", e: "🧼", ja: "プラークハンター", en: "Plaque hunter", dj: "プラークバスターで30点", de: "30 in Plaque Buster", ok: s => S.g.best.germ >= 30},
+  {id: "darts500", e: "🎯", ja: "ダーツの名手", en: "Sharpshooter", dj: "ダーツで500点", de: "500 in Darts", ok: s => (S.g.best.darts || 0) >= 500},
+  {id: "pool15", e: "🎱", ja: "ハスラー", en: "Hustler", dj: "ビリヤードを15打以内でクリア", de: "Clear Billiards in 15 shots", ok: s => S.g.best.pool > 0 && S.g.best.pool <= 15},
+  {id: "photo1", e: "📸", ja: "はじめての笑顔", en: "First smile", dj: "笑顔の写真を1枚", de: "Your first smile photo", ok: s => PH.length >= 1},
+  {id: "photo6", e: "🖼️", ja: "笑顔アルバム", en: "Smile album", dj: "笑顔の写真を6枚", de: "Six smile photos", ok: s => PH.length >= 6},
+  {id: "memory", e: "🃏", ja: "記憶の達人", en: "Memory expert", dj: "神経衰弱をクリア", de: "Clear Concentration", ok: s => S.g.best.memory > 0 || S.g.best.cards > 0},
+];
+function rewardStats() {
+  const today = ymd(new Date()), days = Object.keys(S.g.seen).filter(k => k < today).sort();
+  let good = 0, el = 0, streak = 0, run = 0, prev = null;
+  for (const k of days) {
+    const ok = usesAligner() && tracked(k) && wornOn(k) / 36e5 >= WEAR_H;
+    if (ok) { good++; run = prev && daysBetween(parse(prev), parse(k)) === 1 && run > 0 ? run + 1 : 1; streak = Math.max(streak, run); } else run = 0;
+    prev = k;
+    if (S.el.on && S.el.times > 0 && (S.el.done[k] || 0) >= S.el.times) el++;
+  }
+  const earned = good * PT_DAY + el * PT_EL;
+  return {days: good, elDays: el, streak, earned, balance: Math.max(0, earned - S.g.spent)};
+}
+const badgeDone = (id, st = rewardStats()) => { const b = BADGES.find(x => x.id === id); return !!b && b.ok(st); };
+const gameOpen = id => id === "catch" || S.g.owned.includes("game:" + id);
+function rewardNews() {   // one piece of good news for Nakamon's bubble, shown once
+  const st = rewardStats();
+  const nb = BADGES.filter(b => b.ok(st) && !S.g.badgesSeen.includes(b.id));
+  if (nb.length) { S.g.badgesSeen.push(...nb.map(b => b.id)); save(); return t(`やったね！ 実績「${nb[0].ja}」をゲット ${nb[0].e}`, `Yay! You earned “${nb[0].en}” ${nb[0].e}`); }
+  if (st.earned > S.g.ptsSeen) { const d = st.earned - S.g.ptsSeen; S.g.ptsSeen = st.earned; save(); return t(`ポイントが 🦴${d} たまったよ！ ナカモンのページをのぞいてみて`, `You earned 🦴${d} points! Take a look at Nakamon's page.`); }
+  return "";
+}
+const dressed = px => `<span class="nk" style="font-size:${px}px"><img src="../nakamon.png" alt=""></span>`;
+
+// ================= NAKAMON tab =================
+let nakaSub = "games";
+function viewNaka(v) {
+  const st = rewardStats(), bal = st.balance;
+  const nextCost = GAMES.filter(g => g.cost && !gameOpen(g.id)).map(g => g.cost).filter(c => c > bal).sort((a, b) => a - b)[0];
+  let h = `<section class="card room">${dressed(150)}
+    <div class="pts num">🦴 ${bal}<small>pt</small></div>
+    ${nextCost ? `<div style="max-width:240px;margin:8px auto 0"><div class="meter"><i style="width:${Math.min(100, bal / nextCost * 100)}%"></i></div><div class="small muted">${t(`次のごほうびまで あと 🦴${nextCost - bal}`, `🦴${nextCost - bal} to the next reward`)}</div></div>` : ""}
+    <p class="earn">${t(`ためかた<br>20時間以上つけた日 +${PT_DAY}／ゴムを全部替えた日 +${PT_EL}<br>（その日が終わると、次の日にたまります）`, `Earn: 20 h+ wear day +${PT_DAY} · all elastics done +${PT_EL}<br>(added the day after)`)}</p></section>
+    <div class="seg" style="margin:4px 0 6px"><button data-sub="games" aria-pressed="${nakaSub === "games"}">${t("ミニゲーム", "Games")}</button><button data-sub="col" aria-pressed="${nakaSub === "col"}">${t("コレクション", "Collection")}</button></div>`;
+  if (nakaSub === "games") {
+    h += `<div style="margin-top:12px">` + GAMES.map(g => {
+      const open = gameOpen(g.id), best = S.g.best[g.id === "memory" ? "cards" : g.id];
+      const bestTxt = !best ? "" : g.id === "memory" ? t(`ベスト ${best}手`, `Best ${best} moves`) : g.id === "pool" ? t(`ベスト ${best}打`, `Best ${best} shots`) : t(`ハイスコア ${best}`, `Best ${best}`);
+      return `<div class="gcard ${open ? "" : "lock"}"><div class="em">${g.e}</div><div class="grow"><b>${t(g.ja, g.en)}</b><div class="small muted">${t(g.dj, g.de)}${bestTxt ? ` · ${bestTxt}` : ""}</div></div>
+        ${open ? `<button class="btn main" data-play="${g.id}">${t("あそぶ", "Play")}</button>` : `<button class="btn ${bal >= g.cost ? "main" : "soft"}" data-unlock="${g.id}" ${bal >= g.cost ? "" : "disabled"}>🦴${g.cost}</button>`}</div>`;
+    }).join("") + `</div><p class="glf" style="padding-top:4px">${t("ホームのナカモンを10回タップしても、はみがきキャッチが始まります。", "Tapping Nakamon on Home 10 times also starts Brush Catch.")}</p>`;
+  }
+  if (nakaSub === "col") {
+    const done = BADGES.filter(b => b.ok(st)).length;
+    h += `<div class="stats" style="grid-template-columns:1fr;margin-top:12px">
+      <div class="stat"><b class="num">${done}<span style="font-size:15px;color:var(--faint)"> / ${BADGES.length}</span></b><span>${t("実績", "Badges")}</span><div class="meter"><i style="width:${done / BADGES.length * 100}%"></i></div></div></div>
+      <div class="stats" style="margin-top:-4px"><div class="stat"><b class="num">${st.days}</b><span>${t("20時間以上の日", "20 h+ days")}</span></div><div class="stat"><b class="num">${st.streak}</b><span>${t("最長連続", "Best streak")}</span></div><div class="stat"><b class="num">${st.earned}</b><span>${t("これまでのpt", "Points earned")}</span></div></div>
+      <div class="badges">${BADGES.map(b => `<div class="badge ${b.ok(st) ? "" : "lock"}"><div class="em">${b.e}</div><b>${t(b.ja, b.en)}</b><span>${t(b.dj, b.de)}</span></div>`).join("")}</div>`;
+  }
+  v.innerHTML = h;
+  v.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { nakaSub = b.dataset.sub; viewNaka(v); });
+  v.querySelectorAll("[data-unlock]").forEach(b => b.onclick = () => {
+    const g = GAMES.find(x => x.id === b.dataset.unlock), st2 = rewardStats();
+    if (st2.balance >= g.cost && confirm(t(`「${g.ja}」を 🦴${g.cost} で解放しますか？`, `Unlock ${g.en} for 🦴${g.cost}?`))) { S.g.spent += g.cost; S.g.owned.push("game:" + g.id); save(); buzz(20); viewNaka(v); }
+  });
+  v.querySelectorAll("[data-play]").forEach(b => b.onclick = () => ({catch: openGame, germ: openGerm, memory: openMemory, darts: openDarts, pool: openPool})[b.dataset.play]());
+}
+
+// ================= shared shell for the DOM mini games =================
+let MG = null;
+function shell(title, introHtml, start) {
+  const el = $("game"); el.hidden = false;
+  el.innerHTML = `<div class="ghud"><span class="sc" id="mScore">0</span><span class="tm" id="mTime" style="margin-left:auto"></span></div><button class="gclose" id="gClose" aria-label="${t("閉じる", "Close")}">×</button><div class="gbody" id="mBody"></div><div class="gpanel" id="gPanel"></div>`;
+  $("gClose").onclick = closeMini;
+  $("gPanel").innerHTML = `<div class="box"><img src="../nakamon.png" alt=""><h2>${title}</h2>${introHtml}<button class="btn main" id="gGo">${t("スタート", "Start")}</button></div>`;
+  $("gGo").onclick = () => { $("gPanel").hidden = true; start(); };
+}
+function closeMini() { if (MG) { clearInterval(MG.iv); clearTimeout(MG.to); cancelAnimationFrame(MG.raf); MG.run = false; } MG = null; closeGame(); }
+function miniOver(title, big, sub, msg, replay) {
+  const P = $("gPanel"); P.hidden = false;
+  P.innerHTML = `<div class="box"><img src="../nakamon.png" alt=""><h2>${title}</h2><div class="big">${big}</div><p>${sub}</p><p style="color:var(--ink);font-weight:600;margin:10px 0 18px">${msg}</p>
+    <button class="btn main" id="gGo">${t("もう一回", "Play again")}</button><button class="btn soft" id="gBack">${t("もどる", "Back")}</button></div>`;
+  $("gGo").onclick = () => { P.hidden = true; replay(); }; $("gBack").onclick = closeMini;
+}
+
+// ================= canvas mini games: shared helpers =================
+const FF = () => getComputedStyle(document.body).fontFamily;
+const EMOJI = `system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function rrect(c, x, y, w, h, r) { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function popText(c, p, size = 22) {
+  c.globalAlpha = Math.max(0, Math.min(1, p.a)); c.font = `800 ${size}px ${FF()}`; c.textAlign = "center"; c.textBaseline = "middle";
+  c.lineWidth = 4; c.strokeStyle = "rgba(0,0,0,.55)"; c.strokeText(p.s, p.x, p.y); c.fillStyle = p.c; c.fillText(p.s, p.x, p.y); c.globalAlpha = 1;
+}
+function cshell(title, intro, start, bg) {
+  shell(title, intro, start);
+  const el = $("game"); el.style.background = bg; el.classList.add("dark");
+  $("mScore").insertAdjacentHTML("afterend", `<span class="lv" id="mLives"></span>`);
+  const b = $("mBody"); b.style.cssText = "inset:0;display:block";
+  b.innerHTML = `<canvas id="cg" style="width:100%;height:100%;display:block;touch-action:none"></canvas>`;
+  MG = {cv: $("cg")}; fitMG();
+}
+function fitMG() {
+  if (!MG || !MG.cv) return;
+  const d = Math.min(2, window.devicePixelRatio || 1), r = MG.cv.getBoundingClientRect();
+  MG.cv.width = Math.round(r.width * d); MG.cv.height = Math.round(r.height * d);
+  MG.c = MG.cv.getContext("2d"); MG.c.setTransform(d, 0, 0, d, 0, 0); MG.W = r.width; MG.H = r.height;
+  if (MG.onFit) MG.onFit(); if (MG.draw) MG.draw();
+}
+window.addEventListener("resize", () => { if (MG && MG.cv) fitMG(); });
+function mgLoop(step) {
+  const me = MG; cancelAnimationFrame(me.raf); me.run = true; let last = performance.now();
+  const f = now => { if (MG !== me || !me.run) return; step(Math.min(.033, (now - last) / 1000)); last = now; me.draw(); if (MG === me && me.run) me.raf = requestAnimationFrame(f); };
+  me.raf = requestAnimationFrame(f);
+}
+
+// ================= Darts: count-up, 8 rounds × 3 darts =================
+const DORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+function dartScore(x, y) {   // millimetres from the bull, y downwards (standard steel-tip board sizes)
+  const r = Math.hypot(x, y);
+  if (r <= 6.35) return {p: 50, l: "BULL"};
+  if (r <= 15.9) return {p: 25, l: "25"};
+  if (r > 170) return {p: 0, l: "OUT"};
+  const a = Math.atan2(y, x) * 180 / Math.PI, n = DORDER[Math.floor(((a + 99) % 360 + 360) % 360 / 18)];
+  if (r >= 162) return {p: n * 2, l: "D" + n};
+  if (r >= 99 && r <= 107) return {p: n * 3, l: "T" + n};
+  return {p: n, l: String(n)};
+}
+function openDarts() {
+  cshell(t("ダーツ カウントアップ", "Darts Count-Up"), `<p>${t("画面に指を置くと照準が出ます。狙いを定めて指をはなすと投げます。長く構えるほど手がぶれます。", "Touch to aim, release to throw. Hold too long and your hand starts to shake.")}</p>
+    <div class="rules"><div><span>🎯</span>${t("8ラウンド", "8 rounds")}</div><div><span>✋</span>${t("1ラウンド3投", "3 darts")}</div><div><span>🔴</span>${t("ブル 50点", "Bull 50")}</div></div>`, dartStart, "radial-gradient(circle at 50% 40%,#3a3330,#141110 75%)");
+  Object.assign(MG, {draw: dartDraw, onFit: dartFit, darts: [], pops: [], thrown: [], inRound: 0, round: 1}); fitMG();
+  const cv = MG.cv;
+  cv.addEventListener("pointerdown", e => { if (!MG || MG.state !== "aim") return; cv.setPointerCapture(e.pointerId); MG.aim = {x: e.offsetX, y: e.offsetY, t0: performance.now()}; });
+  cv.addEventListener("pointermove", e => { if (MG && MG.aim) { MG.aim.x = e.offsetX; MG.aim.y = e.offsetY; } });
+  cv.addEventListener("pointerup", dartThrow);
+  cv.addEventListener("pointercancel", () => { if (MG) MG.aim = null; });
+}
+function dartFit() { MG.k = Math.min(MG.W * .46, MG.H * .3) / 225; MG.cx = MG.W / 2; MG.cy = Math.max(MG.H * .42, 110 + 225 * MG.k); }
+function dartStart() {
+  Object.assign(MG, {state: "aim", round: 1, inRound: 0, score: 0, darts: [], pops: [], thrown: [], aim: null});
+  dHud(); mgLoop(dartStep);
+}
+function dHud() { $("mScore").textContent = MG.score; $("mTime").textContent = `R${Math.min(8, MG.round)}/8`; }
+function dartAimPt() {   // where the dart would go right now: finger position (shown above the finger) plus hand shake
+  const a = MG.aim, now = performance.now() / 1000, held = now - a.t0 / 1000, amp = 3 + Math.min(16, Math.max(0, held - .5) * 7);
+  return {x: (a.x - MG.cx) / MG.k + amp * (Math.sin(now * 2.3) + .6 * Math.sin(now * 5.1 + 1)), y: (a.y - 90 - MG.cy) / MG.k + amp * (Math.cos(now * 1.9) + .6 * Math.sin(now * 4.3))};
+}
+function dartThrow() {
+  if (!MG || !MG.aim || MG.state !== "aim") return;
+  const p = dartAimPt(); MG.aim = null;
+  const x = p.x + gauss() * 5, y = p.y + gauss() * 5, s = dartScore(x, y);
+  MG.darts.push({x, y, fly: 0, tilt: (Math.random() - .5) * .35}); MG.thrown.push(s); MG.score += s.p; MG.inRound++;
+  MG.pops.push({x: MG.cx + x * MG.k, y: MG.cy + y * MG.k - 34, s: s.l === String(s.p) || s.l === "OUT" ? s.l : `${s.l} ${s.p}`, c: s.p >= 50 || s.l[0] === "T" ? "#ffd75e" : "#ffffff", a: 1.4});
+  buzz(s.p ? 12 : 30); dHud();
+  if (MG.inRound === 3) {
+    MG.state = "wait"; const me = MG;
+    setTimeout(() => { if (MG !== me) return; MG.darts = []; MG.thrown = []; MG.inRound = 0; MG.round++; if (MG.round > 8) return dartOver(); MG.state = "aim"; dHud(); }, 1300);
+  }
+}
+function dartStep(dt) {
+  for (const p of MG.pops) { p.a -= dt * .9; p.y -= 18 * dt; } MG.pops = MG.pops.filter(p => p.a > 0);
+  for (const d of MG.darts) d.fly = Math.min(1, d.fly + dt / .15);
+}
+function dartOver() {
+  MG.run = false; MG.round = 8; const sc = MG.score, best = S.g.best.darts || 0; if (sc > best) { S.g.best.darts = sc; save(); }
+  miniOver(t("ゲーム終了", "Finished"), sc, sc > best ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`),
+    sc >= 700 ? t("プロ並み！ 吸い込まれるようにブルへ", "Pro level!") : sc >= 450 ? t("いい腕前。フォームが安定してるね", "Great arm. Nice steady form.") : t("肩の力を抜いて、すっと押し出すように", "Relax your shoulder and push the dart out smoothly."), dartStart);
+}
+function dartPic(c, x, y, s, tilt, a = 1) {
+  c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(-.5 + tilt); c.scale(s, s);
+  c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(5, 26, 4, 16, -.15, 0, 7); c.fill();
+  c.strokeStyle = "#b8bcc0"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 8); c.stroke();
+  const bg = c.createLinearGradient(-3, 0, 3, 0); bg.addColorStop(0, "#55595e"); bg.addColorStop(.5, "#eef0f2"); bg.addColorStop(1, "#43464a");
+  c.fillStyle = bg; c.fillRect(-3, 8, 6, 15); c.fillStyle = "rgba(0,0,0,.35)"; for (let i = 0; i < 4; i++) c.fillRect(-3, 10 + i * 3.4, 6, .9);
+  c.fillStyle = "#1c1c1c"; c.fillRect(-1.3, 23, 2.6, 11);
+  c.fillStyle = "#1f8a6c"; c.beginPath(); c.moveTo(0, 29); c.lineTo(-9, 44); c.lineTo(0, 40); c.lineTo(9, 44); c.closePath(); c.fill();
+  c.fillStyle = "rgba(255,255,255,.25)"; c.beginPath(); c.moveTo(0, 29); c.lineTo(-9, 44); c.lineTo(0, 40); c.closePath(); c.fill();
+  c.restore();
+}
+function dartDraw() {
+  const m = MG, {c, W, H, cx, cy, k} = m; c.clearRect(0, 0, W, H);
+  const lg = c.createRadialGradient(cx, cy, 20, cx, cy, Math.max(W, H) * .75); lg.addColorStop(0, "rgba(255,235,200,.16)"); lg.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, H);
+  c.save(); c.shadowColor = "rgba(0,0,0,.7)"; c.shadowBlur = 30; c.shadowOffsetY = 14; c.beginPath(); c.arc(cx, cy, 225 * k, 0, 7); c.fillStyle = "#151515"; c.fill(); c.restore();
+  const seg = (r0, r1, i, col) => { const a0 = (-99 + i * 18) * Math.PI / 180, a1 = a0 + Math.PI / 10; c.beginPath(); c.arc(cx, cy, r1 * k, a0, a1); c.arc(cx, cy, r0 * k, a1, a0, true); c.closePath(); c.fillStyle = col; c.fill(); };
+  for (let i = 0; i < 20; i++) { const ev = i % 2 === 0, s1 = ev ? "#1d1d1d" : "#ecdfbd", s2 = ev ? "#c42d28" : "#1d7a47"; seg(15.9, 99, i, s1); seg(99, 107, i, s2); seg(107, 162, i, s1); seg(162, 170, i, s2); }
+  c.beginPath(); c.arc(cx, cy, 15.9 * k, 0, 7); c.fillStyle = "#1d7a47"; c.fill(); c.beginPath(); c.arc(cx, cy, 6.35 * k, 0, 7); c.fillStyle = "#c42d28"; c.fill();
+  const sh = c.createRadialGradient(cx - 60 * k, cy - 80 * k, 10, cx, cy, 180 * k); sh.addColorStop(0, "rgba(255,255,255,.08)"); sh.addColorStop(1, "rgba(0,0,0,.25)"); c.fillStyle = sh; c.beginPath(); c.arc(cx, cy, 170 * k, 0, 7); c.fill();
+  c.strokeStyle = "rgba(215,215,215,.75)"; c.lineWidth = Math.max(.7, k * 1.1);
+  for (const r of [6.35, 15.9, 99, 107, 162, 170]) { c.beginPath(); c.arc(cx, cy, r * k, 0, 7); c.stroke(); }
+  for (let i = 0; i < 20; i++) { const a = (-99 + i * 18) * Math.PI / 180; c.beginPath(); c.moveTo(cx + Math.cos(a) * 15.9 * k, cy + Math.sin(a) * 15.9 * k); c.lineTo(cx + Math.cos(a) * 170 * k, cy + Math.sin(a) * 170 * k); c.stroke(); }
+  c.strokeStyle = "#8d8f92"; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, 224 * k, 0, 7); c.stroke();
+  c.fillStyle = "#f2f2f2"; c.font = `700 ${Math.max(11, Math.round(30 * k))}px ${FF()}`; c.textAlign = "center"; c.textBaseline = "middle";
+  DORDER.forEach((n, i) => { const a = (-90 + i * 18) * Math.PI / 180; c.fillText(n, cx + Math.cos(a) * 197 * k, cy + Math.sin(a) * 197 * k); });
+  for (const d of m.darts) { const s = 1 + (1 - d.fly) * 2.2; dartPic(c, cx + d.x * k, cy + d.y * k, s, d.tilt, .4 + d.fly * .6); }
+  const by = cy + 225 * k + 34;
+  c.font = `700 17px ${FF()}`; c.fillStyle = "rgba(255,255,255,.85)"; c.fillText((m.thrown || []).map(s => s.l === String(s.p) ? s.l : s.l === "OUT" ? "OUT" : `${s.l}`).join("   ·   ") || " ", cx, by);
+  if (m.state === "wait") { const sum = m.thrown.reduce((a, s) => a + s.p, 0); c.font = `800 26px ${FF()}`; c.fillStyle = "#ffd75e"; c.fillText(t(`ラウンド${m.round}  ${sum}点`, `Round ${m.round}  ${sum}`), cx, by + 38); }
+  for (let i = 0; i < 3; i++) dartPic(c, cx + (i - 1) * 34, H - 74, .9, .5, i < 3 - (m.inRound || 0) ? 1 : .2);
+  if (m.state === "aim" && !m.aim) { c.font = `600 14px ${FF()}`; c.fillStyle = "rgba(255,255,255,.6)"; c.fillText(t("指を置いて狙う → はなして投げる", "Touch to aim → release to throw"), cx, H - 22); }
+  if (m.aim && m.state === "aim") {
+    const p = dartAimPt(), x = cx + p.x * k, y = cy + p.y * k;
+    c.strokeStyle = "rgba(255,255,255,.95)"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 14, 0, 7);
+    c.moveTo(x - 24, y); c.lineTo(x - 7, y); c.moveTo(x + 7, y); c.lineTo(x + 24, y); c.moveTo(x, y - 24); c.lineTo(x, y - 7); c.moveTo(x, y + 7); c.lineTo(x, y + 24); c.stroke();
+    c.fillStyle = "#ff3b30"; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill();
+  }
+  for (const p of m.pops) popText(c, p, 24);
+}
+
+// ================= Billiards: pocket all nine balls in as few shots as you can =================
+const BALLC = ["#f7f4ec", "#f4c20d", "#1d4fb8", "#d42a2a", "#5a2d8c", "#f07a1a", "#16804a", "#7c1d22", "#141414", "#f4c20d"];
+function openPool() {
+  cshell(t("ビリヤード 9ボール", "9-Ball Challenge"), `<p>${t("画面に指を置き、手球から離れるように引くとキューを構えます。遠くまで引くほど強く打てます。指をはなすとショット。", "Touch and pull away from the cue ball to line up the cue. Pull further for more power. Release to shoot.")}</p>
+    <div class="rules"><div><span>🎱</span>${t("9個", "Pot 9")}</div><div><span>⚪</span>${t("手球落ち+1", "Scratch +1")}</div><div><span>🏆</span>${t("少ない打数", "Few shots")}</div></div>`, poolStart, "radial-gradient(circle at 50% 45%,#3b2a1f,#120c08 80%)");
+  Object.assign(MG, {onFit: poolFit, pops: []}); fitMG(); poolRack(); MG.draw = poolDraw; poolDraw();
+  const cv = MG.cv, P = e => ({x: e.offsetX - MG.ox, y: e.offsetY - MG.oy});
+  cv.addEventListener("pointerdown", e => { if (!MG || MG.state !== "aim") return; cv.setPointerCapture(e.pointerId); MG.drag = P(e); });
+  cv.addEventListener("pointermove", e => { if (MG && MG.drag) MG.drag = P(e); });
+  cv.addEventListener("pointerup", poolShoot);
+  cv.addEventListener("pointercancel", () => { if (MG) MG.drag = null; });
+}
+function poolFit() {
+  const {W, H} = MG, top = 104, bot = 64, cw = Math.max(140, Math.min(W - 70, (H - top - bot - 46) / 2)), old = MG.cw;
+  if (old && MG.balls) { const s = cw / old; for (const b of MG.balls) { b.x *= s; b.y *= s; b.vx *= s; b.vy *= s; } }
+  const rail = Math.max(16, cw * .075);
+  Object.assign(MG, {cw, ch: cw * 2, rail, r: cw * .038, ox: (W - cw) / 2, oy: top + rail + Math.max(0, (H - top - bot - cw * 2 - rail * 2) / 2)});
+}
+function poolPockets() {
+  const {cw, ch, r} = MG, C = r * 2.05, Sd = r * 1.75;
+  return [{x: -r * .2, y: -r * .2, R: C}, {x: cw + r * .2, y: -r * .2, R: C}, {x: -r * .55, y: ch / 2, R: Sd}, {x: cw + r * .55, y: ch / 2, R: Sd}, {x: -r * .2, y: ch + r * .2, R: C}, {x: cw + r * .2, y: ch + r * .2, R: C}];
+}
+function poolRack() {
+  const {cw, ch, r} = MG, balls = [{n: 0, x: cw / 2, y: ch * .75}];
+  [[1], [2, 3], [4, 9, 5], [6, 7], [8]].forEach((row, i) => row.forEach((n, j) => balls.push({n, x: cw / 2 + (j - (row.length - 1) / 2) * 2.02 * r, y: ch * .25 + (2 - i) * 1.76 * r})));
+  balls.forEach(b => { b.vx = b.vy = 0; b.in = false; });
+  Object.assign(MG, {balls, shots: 0, potted: [], state: "ready", drag: null, scratch: false});
+}
+function poolStart() { poolRack(); MG.pops = []; MG.state = "aim"; pHud(); mgLoop(poolStep); }
+function pHud() { const left = MG.balls.filter(b => b.n && !b.in).length; $("mScore").textContent = t(`${MG.shots}打`, `${MG.shots}`); $("mTime").textContent = t(`残り${left}`, `${left} left`); }
+function poolAim() {
+  const q = MG.balls[0], d = MG.drag; if (!d) return null;
+  const dx = q.x - d.x, dy = q.y - d.y, L = Math.hypot(dx, dy); if (L < MG.r * 2.2) return {ok: false};
+  return {ok: true, ux: dx / L, uy: dy / L, pow: Math.min(1, (L - MG.r * 2.2) / (MG.cw * .75))};
+}
+function poolShoot() {
+  if (!MG || !MG.drag || MG.state !== "aim") return;
+  const a = poolAim(); MG.drag = null; if (!a || !a.ok || a.pow < .015) return;
+  const q = MG.balls[0], sp = MG.cw * (.35 + a.pow * 5.2); q.vx = a.ux * sp; q.vy = a.uy * sp;
+  MG.shots++; MG.state = "roll"; MG.scratch = false; buzz(15); pHud();
+}
+function poolRay(x, y, ux, uy) {   // first ball or cushion along the aim line, for the guide
+  const {r, cw, ch} = MG, R2 = 4 * r * r; let best = Infinity, hit = null;
+  for (const b of MG.balls) { if (!b.n || b.in) continue; const fx = b.x - x, fy = b.y - y, pr = fx * ux + fy * uy; if (pr <= 0) continue; const pp = fx * fx + fy * fy - pr * pr; if (pp > R2) continue; const tt = pr - Math.sqrt(R2 - pp); if (tt < best) { best = tt; hit = b; } }
+  const tw = Math.min(ux > 0 ? (cw - r - x) / ux : ux < 0 ? (r - x) / ux : Infinity, uy > 0 ? (ch - r - y) / uy : uy < 0 ? (r - y) / uy : Infinity);
+  if (tw < best) { best = tw; hit = null; }
+  return {t: Math.max(0, best), hit};
+}
+function poolStep(dt) {
+  const m = MG; for (const p of m.pops) { p.a -= dt * .8; p.y -= 22 * dt; } m.pops = m.pops.filter(p => p.a > 0);
+  if (m.state !== "roll") return;
+  const {cw, ch, r} = m, live = m.balls.filter(b => !b.in), pk = poolPockets(), N = 10, h = dt / N, e = .94, cu = .78;
+  for (let s = 0; s < N; s++) {
+    for (const b of live) {
+      if (b.in) continue; b.x += b.vx * h; b.y += b.vy * h;
+      for (const p of pk) if (Math.hypot(b.x - p.x, b.y - p.y) < p.R) { b.in = true; b.vx = b.vy = 0; potBall(b, p); break; }
+      if (b.in) continue;
+      if (b.x < r) { b.x = r; b.vx = -b.vx * cu; } else if (b.x > cw - r) { b.x = cw - r; b.vx = -b.vx * cu; }
+      if (b.y < r) { b.y = r; b.vy = -b.vy * cu; } else if (b.y > ch - r) { b.y = ch - r; b.vy = -b.vy * cu; }
+    }
+    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+      const a = live[i], b = live[j]; if (a.in || b.in) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy; if (d2 >= 4 * r * r || !d2) continue;
+      const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = (2 * r - d) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+      const vr = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (vr <= 0) continue;
+      const J = vr * (1 + e) / 2; a.vx -= J * nx; a.vy -= J * ny; b.vx += J * nx; b.vy += J * ny;
+      if (vr > cw * .6) buzz(4);
+    }
+  }
+  let moving = false;
+  for (const b of live) {
+    if (b.in) continue; const sp = Math.hypot(b.vx, b.vy); if (!sp) continue;
+    const ns = Math.max(0, sp - cw * .36 * dt - sp * .16 * dt);
+    if (ns < 2) b.vx = b.vy = 0; else { b.vx *= ns / sp; b.vy *= ns / sp; moving = true; }
+  }
+  if (!moving) poolSettle();
+}
+function potBall(b, p) {
+  const m = MG; buzz(20);
+  if (!b.n) { m.scratch = true; m.pops.push({x: p.x, y: p.y, s: t("スクラッチ", "Scratch"), c: "#ff8a7a", a: 1.4}); }
+  else { m.potted.push(b.n); m.pops.push({x: p.x, y: p.y, s: `${b.n} IN`, c: "#ffd75e", a: 1.4}); }
+}
+function poolSettle() {
+  const m = MG; m.state = "aim";
+  const left = m.balls.filter(b => b.n && !b.in).length;
+  if (m.scratch && left) {
+    m.shots++; const q = m.balls[0]; q.in = false; q.vx = q.vy = 0;
+    const free = () => !m.balls.some(b => b !== q && !b.in && Math.hypot(b.x - q.x, b.y - q.y) < 2.1 * m.r);
+    q.x = m.cw / 2; q.y = m.ch * .75;
+    for (let k = 0; k < 80 && !free(); k++) { q.x = m.cw / 2 + ((k % 9) - 4) * 2.3 * m.r; q.y = m.ch * .75 + (Math.floor(k / 9) - 4) * 2.3 * m.r; }
+    m.pops.push({x: q.x, y: q.y - 30, s: t("ファウル +1打", "Foul +1"), c: "#ff8a7a", a: 1.6});
+  }
+  pHud();
+  if (!left) { m.state = "over"; const me = m; setTimeout(() => { if (MG === me) { me.run = false; poolOver(); } }, 900); }
+}
+function poolOver() {
+  const sc = MG.shots, best = S.g.best.pool || 0, isBest = !best || sc < best; if (isBest) { S.g.best.pool = sc; save(); }
+  miniOver(t("クリア！", "Cleared!"), t(`${sc}打`, `${sc} shots`), isBest ? t("🎉 ベスト更新！", "🎉 New best!") : t(`ベスト ${best}打`, `Best ${best} shots`),
+    sc <= 12 ? t("プロのハスラー並み！", "Pro hustler level!") : sc <= 20 ? t("いいキューさばき！", "Nice cue work!") : t("次はもっと少ない打数で", "Try for fewer shots next time"), poolStart);
+}
+function drawBall(c, x, y, r, n) {
+  c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x + r * .25, y + r * .35, r * .95, r * .85, 0, 0, 7); c.fill();
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip();
+  c.fillStyle = n === 9 ? "#f7f4ec" : BALLC[n]; c.fillRect(x - r, y - r, 2 * r, 2 * r);
+  if (n === 9) { c.fillStyle = BALLC[9]; c.fillRect(x - r, y - r * .55, 2 * r, r * 1.1); }
+  if (n) { c.fillStyle = "#fbfbf6"; c.beginPath(); c.arc(x, y, r * .5, 0, 7); c.fill(); c.fillStyle = "#151515"; c.font = `700 ${Math.max(7, Math.round(r * .72))}px ${FF()}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(n, x, y + r * .05); }
+  const sh = c.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r * 1.05);
+  sh.addColorStop(0, "rgba(255,255,255,.85)"); sh.addColorStop(.25, "rgba(255,255,255,.12)"); sh.addColorStop(.7, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.4)");
+  c.fillStyle = sh; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore();
+}
+function poolDraw() {
+  const m = MG, {c, W, H, ox, oy, cw, ch, r, rail} = m; c.clearRect(0, 0, W, H);
+  c.save(); c.shadowColor = "rgba(0,0,0,.65)"; c.shadowBlur = 34; c.shadowOffsetY = 16;
+  const wood = c.createLinearGradient(ox - rail, 0, ox + cw + rail, 0); wood.addColorStop(0, "#4f2a14"); wood.addColorStop(.5, "#8a5129"); wood.addColorStop(1, "#45240f");
+  c.fillStyle = wood; c.beginPath(); rrect(c, ox - rail, oy - rail, cw + 2 * rail, ch + 2 * rail, rail * .6); c.fill(); c.restore();
+  c.strokeStyle = "rgba(255,220,170,.22)"; c.lineWidth = 1.5; c.beginPath(); rrect(c, ox - rail + 2, oy - rail + 2, cw + 2 * rail - 4, ch + 2 * rail - 4, rail * .55); c.stroke();
+  c.fillStyle = "#15573a"; c.fillRect(ox - rail * .34, oy - rail * .34, cw + rail * .68, ch + rail * .68);
+  const cl = c.createRadialGradient(ox + cw / 2, oy + ch / 2, 10, ox + cw / 2, oy + ch / 2, ch * .7); cl.addColorStop(0, "#2f9461"); cl.addColorStop(1, "#1a6a43"); c.fillStyle = cl; c.fillRect(ox, oy, cw, ch);
+  c.fillStyle = "#efe6cf"; const dm = (x, y) => { c.beginPath(); c.arc(x, y, Math.max(1.6, rail * .09), 0, 7); c.fill(); };
+  for (let i = 1; i < 4; i++) { dm(ox + cw * i / 4, oy - rail * .67); dm(ox + cw * i / 4, oy + ch + rail * .67); }
+  for (let i = 1; i < 8; i++) if (i !== 4) { dm(ox - rail * .67, oy + ch * i / 8); dm(ox + cw + rail * .67, oy + ch * i / 8); }
+  c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.arc(ox + cw / 2, oy + ch * .25, 1.8, 0, 7); c.arc(ox + cw / 2, oy + ch * .75, 1.8, 0, 7); c.fill();
+  for (const p of poolPockets()) { c.beginPath(); c.arc(ox + p.x, oy + p.y, p.R * .85, 0, 7); c.fillStyle = "#070707"; c.fill(); c.strokeStyle = "rgba(190,160,100,.55)"; c.lineWidth = 2; c.stroke(); }
+  const a = m.state === "aim" ? poolAim() : null, q = m.balls[0], qx = ox + q.x, qy = oy + q.y;
+  if (a && a.ok) {
+    const ray = poolRay(q.x, q.y, a.ux, a.uy), gx = q.x + a.ux * ray.t, gy = q.y + a.uy * ray.t;
+    c.setLineDash([5, 6]); c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(qx, qy); c.lineTo(ox + gx, oy + gy); c.stroke(); c.setLineDash([]);
+    c.beginPath(); c.arc(ox + gx, oy + gy, r, 0, 7); c.stroke();
+    if (ray.hit) { const nx = ray.hit.x - gx, ny = ray.hit.y - gy, nl = Math.hypot(nx, ny) || 1; c.strokeStyle = "rgba(255,255,255,.45)"; c.beginPath(); c.moveTo(ox + ray.hit.x, oy + ray.hit.y); c.lineTo(ox + ray.hit.x + nx / nl * cw * .35, oy + ray.hit.y + ny / nl * cw * .35); c.stroke(); }
+  }
+  for (const b of m.balls) if (!b.in) drawBall(c, ox + b.x, oy + b.y, r, b.n);
+  if (a && a.ok) {
+    const back = r + 6 + a.pow * cw * .2, L = cw * 1.15;
+    c.save(); c.translate(qx, qy); c.rotate(Math.atan2(a.uy, a.ux) + Math.PI); c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 8; c.shadowOffsetY = 5;
+    const cg = c.createLinearGradient(back, 0, back + L, 0); cg.addColorStop(0, "#5f8fb3"); cg.addColorStop(.015, "#5f8fb3"); cg.addColorStop(.02, "#f3e8cc"); cg.addColorStop(.6, "#d0a066"); cg.addColorStop(.61, "#22150c"); cg.addColorStop(1, "#140b05");
+    c.fillStyle = cg; c.beginPath(); c.moveTo(back, -r * .22); c.lineTo(back + L, -r * .55); c.lineTo(back + L, r * .55); c.lineTo(back, r * .22); c.closePath(); c.fill(); c.restore();
+    const bw = Math.min(260, W * .6), bx = (W - bw) / 2, byy = H - 30;
+    c.fillStyle = "rgba(255,255,255,.15)"; c.beginPath(); rrect(c, bx, byy, bw, 8, 4); c.fill();
+    const pg = c.createLinearGradient(bx, 0, bx + bw, 0); pg.addColorStop(0, "#3cc49a"); pg.addColorStop(.6, "#ffd75e"); pg.addColorStop(1, "#ff6b5b");
+    c.fillStyle = pg; c.beginPath(); rrect(c, bx, byy, Math.max(8, bw * a.pow), 8, 4); c.fill();
+    c.font = `700 12px ${FF()}`; c.fillStyle = "rgba(255,255,255,.75)"; c.textAlign = "center"; c.fillText(t(`パワー ${Math.round(a.pow * 100)}%`, `Power ${Math.round(a.pow * 100)}%`), W / 2, byy - 10);
+  } else if (m.state === "aim") { c.font = `600 14px ${FF()}`; c.fillStyle = "rgba(255,255,255,.6)"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t("指を置いて手球から引く → はなしてショット", "Touch, pull back from the cue ball, release"), W / 2, H - 26); }
+  for (const p of m.pops) popText(c, {...p, x: ox + p.x, y: oy + p.y}, 18);
+}
+
+// ================= Plaque Buster: brush plaque off the teeth before it becomes a cavity =================
+const TOOTHW = [.85, .7, .8, .8, .8, 1.15, 1.1];   // central incisor → second molar, relative width
+function openGerm() {
+  cshell(t("プラークバスター", "Plaque Buster"), `<p>${t("歯にプラークがついていきます。大きくなってむし歯になる前に、タップして落としてください。", "Plaque builds up on the teeth. Tap it off before it turns into a cavity.")}</p>
+    <div class="rules"><div><span>🟡</span>${t("早めに落とすと+2", "Early +2")}</div><div><span>🪨</span>${t("歯石は3回で+5", "Tartar ×3 = +5")}</div><div><span>🦷</span>${t("むし歯3本で終了", "3 cavities = out")}</div></div>`, germStart, "#2a0b0f");
+  Object.assign(MG, {draw: germDraw, onFit: germFit, cols: [], parts: [], pops: [], lives: 3, score: 0}); fitMG();
+  MG.cv.addEventListener("pointerdown", e => germTap(e.offsetX, e.offsetY));
+}
+function germFit() {
+  const {W, H} = MG, cx = W / 2, top = Math.max(130, H * .17), AW = Math.min(W * .37, H * .28), AH = Math.min(H - top - 110, AW * 2.1), U = 1.4, K = 1 - Math.cos(U);
+  const pt = u => ({x: cx + AW * Math.sin(u), y: top + AH * (1 - Math.cos(u)) / K});
+  const N = 400, samp = []; let L = 0, p0 = pt(0);
+  for (let i = 0; i <= N; i++) { const u = U * i / N, p = pt(u); if (i) L += Math.hypot(p.x - p0.x, p.y - p0.y); samp.push({u, L, x: p.x, y: p.y}); p0 = p; }
+  const k = L / TOOTHW.reduce((a, b) => a + b, 0) * .98, teeth = [], old = MG.teeth || []; let acc = 0;
+  TOOTHW.forEach((w, j) => {
+    const s = (acc + w / 2) * k; acc += w;
+    const q = samp.find(x => x.L >= s) || samp[N], a = Math.atan2(AH * Math.sin(q.u) / K, AW * Math.cos(q.u));
+    for (const side of [1, -1]) teeth.push({x: cx + side * (q.x - cx), y: q.y, a: side > 0 ? a : Math.PI - a, w: w * k * .94, d: w * k * (j < 2 ? .72 : j < 5 ? .9 : .98), j, cav: !!(old[teeth.length] || {}).cav});
+  });
+  Object.assign(MG, {teeth, cx, top, AW, AH, pt, U});
+}
+function germStart() {
+  MG.teeth.forEach(tt => tt.cav = false);
+  Object.assign(MG, {cols: [], parts: [], pops: [], lives: 3, score: 0, time: 30, spawn: .4, state: "play", shake: 0});
+  $("mScore").textContent = 0; gLives(); mgLoop(germStep);
+}
+const gLives = () => { $("mLives").textContent = "🦷".repeat(Math.max(0, MG.lives)) + "▫️".repeat(Math.max(0, 3 - MG.lives)); };
+function germStep(dt) {
+  const m = MG; m.time -= dt; m.shake = Math.max(0, m.shake - dt);
+  const prog = 1 - Math.max(0, m.time) / 30;
+  if (m.state === "play") {
+    m.spawn -= dt;
+    if (m.spawn <= 0) {
+      m.spawn = (.95 - prog * .5) * (.7 + Math.random() * .6);
+      const busy = new Set(m.cols.map(c => c.i)), free = m.teeth.map((_, i) => i).filter(i => !busy.has(i) && !m.teeth[i].cav);
+      if (free.length) { const i = free[Math.floor(Math.random() * free.length)], tartar = Math.random() < .12;
+        m.cols.push({i, g: 0, life: tartar ? 6 : 3.4 - prog * 1.3, tartar, hp: 3, seed: Math.random() * 100, ox: (Math.random() - .5) * .25, oy: (Math.random() - .5) * .25}); }
+    }
+    for (const c of m.cols) {
+      c.g += dt / c.life;
+      if (c.g >= 1) { c.dead = true; const tt = m.teeth[c.i]; tt.cav = true; m.lives--; m.shake = .35; buzz(50); gLives(); m.pops.push({x: tt.x, y: tt.y - 22, s: t("むし歯！", "Cavity!"), c: "#ff8a7a", a: 1.4}); }
+    }
+    m.cols = m.cols.filter(c => !c.dead);
+    $("mTime").textContent = Math.max(0, Math.ceil(m.time));
+    if (m.time <= 0 || m.lives <= 0) { m.state = "over"; const me = m; setTimeout(() => { if (MG === me) { me.run = false; germOver(); } }, 700); }
+  }
+  for (const p of m.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.a -= dt * 1.4; p.r += dt * 4; } m.parts = m.parts.filter(p => p.a > 0);
+  for (const p of m.pops) { p.y -= 30 * dt; p.a -= dt; } m.pops = m.pops.filter(p => p.a > 0);
+}
+function germTap(x, y) {
+  const m = MG; if (!m || m.state !== "play") return;
+  let hit = null, bd = 1e9;
+  for (const c of m.cols) { const tt = m.teeth[c.i], d = Math.hypot(x - tt.x, y - tt.y); if (d < tt.w * .8 + 10 && d < bd) { bd = d; hit = c; } }
+  if (!hit) return;
+  const tt = m.teeth[hit.i];
+  for (let i = 0; i < (hit.tartar ? 6 : 12); i++) { const a = Math.random() * 7, v = 30 + Math.random() * 70; m.parts.push({x: tt.x, y: tt.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, r: 3 + Math.random() * 5, a: 1, grit: hit.tartar}); }
+  if (hit.tartar) { hit.hp--; buzz(10); if (hit.hp > 0) return; hit.dead = true; m.score += 5; m.pops.push({x: tt.x, y: tt.y - 26, s: "+5", c: "#ffd75e", a: 1.2}); }
+  else { const early = hit.g < .4; hit.dead = true; m.score += early ? 2 : 1; buzz(8); m.pops.push({x: tt.x, y: tt.y - 26, s: early ? t("早い！+2", "Quick! +2") : "+1", c: early ? "#ffd75e" : "#ffffff", a: 1.1}); }
+  m.cols = m.cols.filter(c => !c.dead); $("mScore").textContent = m.score;
+}
+function germOver() {
+  const sc = MG.score, best = S.g.best.germ; if (sc > best) { S.g.best.germ = sc; save(); }
+  const cav = MG.teeth.filter(tt => tt.cav).length;
+  miniOver(MG.lives <= 0 ? t("むし歯が3本…", "Three cavities…") : t("タイムアップ！", "Time's up!"), sc, (sc > best ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)) + t(`・むし歯 ${cav}本`, ` · ${cav} cavities`),
+    !cav && sc >= 30 ? t("むし歯ゼロ！ 完璧なブラッシング", "No cavities. Perfect brushing!") : sc >= 30 ? t("プラーク、ほぼ全滅！", "Plaque nearly wiped out!") : sc >= 15 ? t("いい調子。早めに落とすのがコツ", "Good. The trick is to get it early.") : t("もう一回チャレンジしよう", "Let's try again!"), germStart);
+}
+function drawTooth(c, tt) {
+  const w = tt.w, d = tt.d, j = tt.j;
+  const gr = c.createRadialGradient(-w * .15, -d * .2, 1, 0, 0, Math.max(w, d) * .65); gr.addColorStop(0, "#fffef9"); gr.addColorStop(.6, "#f3ecda"); gr.addColorStop(1, "#d6c7a3");
+  c.fillStyle = gr; c.strokeStyle = "rgba(120,95,60,.55)"; c.lineWidth = 1.2; c.beginPath();
+  if (j < 2) rrect(c, -w / 2, -d / 2, w, d, d * .45);
+  else if (j === 2) { c.moveTo(-w / 2, 0); c.quadraticCurveTo(-w / 2, -d / 2, 0, -d / 2); c.quadraticCurveTo(w / 2, -d / 2, w / 2, 0); c.quadraticCurveTo(w / 2, d / 2, 0, d / 2); c.quadraticCurveTo(-w / 2, d / 2, -w / 2, 0); }
+  else if (j < 5) c.ellipse(0, 0, w / 2, d / 2, 0, 0, 7);
+  else rrect(c, -w / 2, -d / 2, w, d, w * .3);
+  c.fill(); c.stroke();
+  c.strokeStyle = "rgba(150,120,80,.45)"; c.lineWidth = 1.3; c.beginPath();
+  if (j < 2) { c.moveTo(-w * .34, -d * .16); c.lineTo(w * .34, -d * .16); }
+  else if (j === 2) { c.moveTo(0, -d * .3); c.lineTo(0, d * .1); }
+  else if (j < 5) { c.moveTo(-w * .28, 0); c.quadraticCurveTo(0, d * .12, w * .28, 0); }
+  else { c.moveTo(-w * .32, 0); c.bezierCurveTo(-w * .1, d * .12, w * .1, -d * .12, w * .32, 0); c.moveTo(-w * .05, -d * .3); c.lineTo(w * .05, d * .3); }
+  c.stroke();
+  if (tt.cav) { const cg = c.createRadialGradient(0, 0, 1, 0, 0, w * .28); cg.addColorStop(0, "#22100a"); cg.addColorStop(.7, "#5a3418"); cg.addColorStop(1, "rgba(90,52,24,0)"); c.fillStyle = cg; c.beginPath(); c.arc(0, 0, w * .28, 0, 7); c.fill(); }
+}
+function drawPlaque(c, tt, col, now) {
+  const w = tt.w, g = Math.min(1, col.g), R = w * (.13 + g * .3), ox = col.ox * w, oy = col.oy * tt.d;
+  if (col.tartar) {
+    c.fillStyle = "rgba(168,148,108,.96)";
+    for (let k = 0; k < 7; k++) { const a = col.seed + k * .9; c.beginPath(); c.arc(ox + Math.cos(a) * R * .45, oy + Math.sin(a) * R * .35, R * (.5 + .25 * Math.sin(col.seed + k * 2)), 0, 7); c.fill(); }
+    c.strokeStyle = "rgba(80,64,40,.7)"; c.lineWidth = 1; c.beginPath(); for (let k = 0; k < 3; k++) { const a = col.seed * 2 + k * 2.1; c.moveTo(ox, oy); c.lineTo(ox + Math.cos(a) * R * .8, oy + Math.sin(a) * R * .7); } c.stroke();
+    c.fillStyle = "#fff"; for (let k = 0; k < col.hp; k++) { c.beginPath(); c.arc(ox + (k - 1) * 7, oy - R - 6, 2.6, 0, 7); c.fill(); }
+    return;
+  }
+  c.fillStyle = `rgba(${(238 - g * 28) | 0},${(214 - g * 52) | 0},${(122 - g * 62) | 0},${.55 + g * .4})`;
+  for (let k = 0; k < 6; k++) { const a = col.seed + k * 1.1; c.beginPath(); c.arc(ox + Math.cos(a) * R * .45, oy + Math.sin(a) * R * .35, R * (.55 + .3 * Math.sin(col.seed * 3 + k)), 0, 7); c.fill(); }
+  const nb = 3 + Math.floor(g * 10);
+  for (let k = 0; k < nb; k++) { const a = col.seed * 7 + k * 2.4 + now * (k % 2 ? 1.5 : -1.2), dist = R * .6 * ((k * 37 % 10) / 10); c.fillStyle = k % 3 ? "rgba(100,150,80,.95)" : "rgba(130,80,160,.95)"; c.beginPath(); c.ellipse(ox + Math.cos(a) * dist, oy + Math.sin(a) * dist, 2.6, 1.2, a, 0, 7); c.fill(); }
+  if (g > .7 && Math.floor(now * 8) % 2) { c.strokeStyle = "rgba(255,80,60,.95)"; c.lineWidth = 2; c.beginPath(); c.arc(ox, oy, R * 1.1, 0, 7); c.stroke(); }
+}
+function germDraw() {
+  const m = MG, {c, W, H} = m, now = performance.now() / 1000; c.clearRect(0, 0, W, H);
+  c.save(); if (m.shake > 0) c.translate((Math.random() - .5) * 8, (Math.random() - .5) * 6);
+  const bg = c.createRadialGradient(W / 2, m.top + m.AH * .5, 20, W / 2, m.top + m.AH * .5, Math.max(W, H) * .75); bg.addColorStop(0, "#8a2c36"); bg.addColorStop(.55, "#561920"); bg.addColorStop(1, "#22080c"); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const ty = m.top + m.AH * .62, tg = c.createRadialGradient(m.cx, ty - m.AH * .25, 10, m.cx, ty, m.AW * .9); tg.addColorStop(0, "#e88a8e"); tg.addColorStop(1, "#b0464f");
+  c.fillStyle = tg; c.beginPath(); c.ellipse(m.cx, ty + m.AH * .08, m.AW * .62, m.AH * .55, 0, 0, 7); c.fill();
+  c.strokeStyle = "rgba(120,30,40,.35)"; c.lineWidth = 2; c.beginPath(); c.moveTo(m.cx, ty - m.AH * .3); c.quadraticCurveTo(m.cx + 3, ty, m.cx, ty + m.AH * .45); c.stroke();
+  const arch = () => { c.beginPath(); for (let i = -40; i <= 40; i++) { const u = m.U * i / 40, p = m.pt(Math.abs(u)), x = u < 0 ? 2 * m.cx - p.x : p.x; i === -40 ? c.moveTo(x, p.y) : c.lineTo(x, p.y); } };
+  const avg = m.teeth.reduce((a, b) => a + b.d, 0) / m.teeth.length; c.lineCap = "round"; c.lineJoin = "round";
+  arch(); c.strokeStyle = "#c45d67"; c.lineWidth = avg * 1.95; c.stroke(); arch(); c.strokeStyle = "#ea969c"; c.lineWidth = avg * 1.5; c.stroke();
+  const byT = {}; for (const col of m.cols || []) byT[col.i] = col;
+  m.teeth.forEach((tt, i) => { c.save(); c.translate(tt.x, tt.y); c.rotate(tt.a); drawTooth(c, tt); if (byT[i]) drawPlaque(c, tt, byT[i], now); c.restore(); });
+  for (const p of m.parts) { c.globalAlpha = Math.max(0, p.a); c.fillStyle = p.grit ? "#cdbb92" : "#ffffff"; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); if (!p.grit) { c.strokeStyle = "rgba(180,220,255,.8)"; c.lineWidth = 1; c.stroke(); } }
+  c.globalAlpha = 1;
+  for (const p of m.pops) popText(c, p, 20);
+  c.restore();
+}
+
+// ================= Cards: classic concentration with a real deck, pairs of the same rank =================
+const SUITS = [["♠︎", "#16181a"], ["♥︎", "#c3202b"], ["♦︎", "#c3202b"], ["♣︎", "#16181a"]];
+const RANKS = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5"];
+function openMemory() {
+  shell(t("トランプ神経衰弱", "Concentration"), `<p>${t("2枚ずつめくって、同じ数字（マーク違い）をそろえます。少ない手数でクリアをめざしてください。", "Turn two cards at a time and match cards of the same rank. Clear the table in as few moves as you can.")}</p><div class="rules"><div><span>🂡</span>${t("20枚", "20 cards")}</div><div><span>🧠</span>${t("10ペア", "10 pairs")}</div></div>`, memStart);
+  $("game").style.background = "radial-gradient(circle at 50% 40%,#2f7d52,#123b27 85%)"; $("game").classList.add("dark");
+}
+function memStart() {
+  if (MG) { clearInterval(MG.iv); clearTimeout(MG.to); }
+  const cards = []; RANKS.forEach(r => [0, 1, 2, 3].sort(() => Math.random() - .5).slice(0, 2).forEach(s => cards.push({r, s})));
+  const deck = cards.map(x => ({x, k: Math.random()})).sort((a, b) => a.k - b.k).map(o => o.x);
+  MG = {deck, open: [], done: 0, moves: 0, lock: false, t0: Date.now()};
+  $("mBody").innerHTML = `<div class="ggrid" style="grid-template-columns:repeat(4,1fr);gap:8px;width:min(340px,100%,calc((100dvh - 190px) * .56))">${deck.map((cd, i) => {
+    const [sym, col] = SUITS[cd.s], face = "JQK".includes(cd.r);
+    return `<button class="pc" data-c="${i}" aria-label="card"><i></i><em class="${face ? "face" : ""}" style="color:${col}"><b>${cd.r}<br>${sym}</b><span>${face ? cd.r : sym}</span><b class="rb">${cd.r}<br>${sym}</b></em></button>`;
+  }).join("")}</div>`;
+  $("mScore").textContent = t("0手", "0");
+  MG.iv = setInterval(() => { if (MG) $("mTime").textContent = Math.floor((Date.now() - MG.t0) / 1000) + t("秒", "s"); }, 250);
+  $("mBody").querySelectorAll(".pc").forEach(c => c.onclick = () => {
+    if (!MG || MG.lock || c.classList.contains("up")) return;
+    c.classList.add("up"); MG.open.push(c); buzz(5);
+    if (MG.open.length < 2) return;
+    MG.moves++; $("mScore").textContent = t(`${MG.moves}手`, String(MG.moves));
+    const [a, b] = MG.open; MG.open = [];
+    if (MG.deck[a.dataset.c].r === MG.deck[b.dataset.c].r) {
+      a.classList.add("done"); b.classList.add("done"); MG.done++; buzz(15);
+      if (MG.done === RANKS.length) { clearInterval(MG.iv); MG.to = setTimeout(memOver, 600); }
+    } else { MG.lock = true; MG.to = setTimeout(() => { a.classList.remove("up"); b.classList.remove("up"); if (MG) MG.lock = false; }, 850); }
+  });
+}
+function memOver() {
+  const mv = MG.moves, sec = Math.round((Date.now() - MG.t0) / 1000), best = S.g.best.cards || 0;
+  const isBest = !best || mv < best; if (isBest) { S.g.best.cards = mv; save(); }
+  miniOver(t("クリア！", "Cleared!"), t(`${mv}手`, `${mv} moves`), (isBest ? t("🎉 ベスト更新！ ", "🎉 New best! ") : t(`ベスト ${best}手・`, `Best ${best} · `)) + t(`${sec}秒`, `${sec} s`),
+    mv <= 15 ? t("記憶力、すごすぎる…！", "Incredible memory!") : mv <= 22 ? t("いい集中力！", "Great focus!") : t("クリアおめでとう！", "You cleared it!"), memStart);
+}
+
+
+// ================= smile photos (IndexedDB, on this phone only) =================
+let PH = [], photosReady = false;
+const URLS = {};
+function idb() {
+  return new Promise((ok, bad) => {
+    const r = indexedDB.open("ortho-notebook", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("photos", {keyPath: "id"});
+    r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error);
+  });
+}
+async function idbDo(mode, fn) {
+  const db = await idb();
+  return new Promise((ok, bad) => { const tx = db.transaction("photos", mode), st = tx.objectStore("photos"), res = fn(st);
+    tx.oncomplete = () => ok(res && res.result); tx.onerror = () => bad(tx.error); });
+}
+async function loadPhotos() {
+  try {
+    const all = await idbDo("readonly", st => st.getAll());
+    PH = (all || []).sort((a, b) => a.date.localeCompare(b.date) || a.t - b.t);
+    PH.forEach(ph => { if (!URLS[ph.id]) URLS[ph.id] = URL.createObjectURL(ph.blob); });
+  } catch (e) { PH = []; }
+  photosReady = true;
+}
+const purl = ph => URLS[ph.id] || (URLS[ph.id] = URL.createObjectURL(ph.blob));
+async function addPhoto(blob, date) {
+  const ph = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date, t: Date.now(), blob};
+  await idbDo("readwrite", st => st.put(ph)); await loadPhotos();
+}
+async function updatePhoto(ph) { await idbDo("readwrite", st => st.put(ph)); await loadPhotos(); }
+async function deletePhoto(id) { await idbDo("readwrite", st => st.delete(id)); if (URLS[id]) { URL.revokeObjectURL(URLS[id]); delete URLS[id]; } await loadPhotos(); }
+async function clearPhotos() { try { await idbDo("readwrite", st => st.clear()); } catch (e) {} PH = []; }
+const dayN = ph => PH.length ? daysBetween(parse(PH[0].date), parse(ph.date)) : 0;
+const dayLabel = ph => { const n = dayN(ph); return n ? t(`${n}日目`, `Day ${n}`) : t("スタート", "Start"); };
+function squareFrom(src, sw, sh, mirror) {   // centre square, 1080 px, JPEG
+  const side = Math.min(sw, sh), c = document.createElement("canvas"), N = Math.min(1080, side); c.width = c.height = N;
+  const g = c.getContext("2d");
+  if (mirror) { g.translate(N, 0); g.scale(-1, 1); }
+  g.drawImage(src, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, N, N);
+  return new Promise(ok => c.toBlob(ok, "image/jpeg", .86));
+}
+
+// ---- home card
+function smileCard() {
+  const lp = PH[PH.length - 1], since = lp ? daysBetween(parse(lp.date), new Date()) : null;
+  const head = `<h3>${ico("cam2")}${t("笑顔の記録", "Smile photos")}${PH.length ? `<span class="grow"></span><button class="link small" data-photos>${t(`${PH.length}枚を見る`, `See ${PH.length}`)}</button>` : ""}</h3>`;
+  if (!lp) return `<section class="card">${head}<p class="small muted" style="margin-bottom:12px">${t("最初の笑顔を撮っておくと、あとで変化を見比べられます。", "Take a first smile photo now to compare your progress later.")}</p><button class="btn main sm" data-snap>${t("笑顔を撮る", "Take a smile photo")}</button></section>`;
+  const due = since >= 30;
+  return `<section class="card">${head}<div class="row"><img src="${purl(lp)}" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover"><div class="grow"><b style="white-space:nowrap">${t(`前回 ${md(parse(lp.date))}`, `Last: ${md(parse(lp.date))}`)}</b><div class="small muted">${since ? t(`${since}日前`, `${plural(since, "day")} ago`) : t("今日", "Today")}</div></div>
+    <button class="btn ${due ? "main" : "soft"} sm" data-snap>${t("撮る", "Snap")}</button></div></section>`;
+}
+
+// ---- history: switch + photos page
+const histSeg = () => `<div class="seg" style="margin-bottom:14px"><button data-hs="log" aria-pressed="${histSub === "log"}">${t("装着・ゴム", "Wear & elastics")}</button><button data-hs="photo" aria-pressed="${histSub === "photo"}">${t("笑顔の写真", "Smile photos")}</button></div>`;
+function bindHistSeg(v) { v.querySelectorAll("[data-hs]").forEach(b => b.onclick = () => { histSub = b.dataset.hs; viewHist(v); }); }
+let cmpA = null, cmpB = null;
+function viewPhotos(v) {
+  const add = `<div class="two" style="margin-top:4px"><button class="btn main" data-snap>${ico("cam2", 'style="width:20px;height:20px"')}${t("撮る", "Camera")}</button><button class="btn soft" id="fromAlbum">${t("アルバムから", "From album")}</button></div>`;
+  if (!PH.length) {
+    v.innerHTML = histSeg() + `<section class="card" style="text-align:center;padding:26px 18px"><img src="../nakamon.png" alt="" style="width:96px;margin:0 auto 10px"><h3 style="justify-content:center;font-size:17px;color:var(--ink)">${t("笑顔の写真を残そう", "Keep a smile diary")}</h3>
+      <p class="small muted" style="margin-bottom:16px">${t("月に1回くらい、同じ角度で撮っておくと、歯並びの変化を並べて見られます。写真はこのスマホの中だけに保存します。", "Take one about once a month from the same angle and watch your smile change. Photos stay on this phone.")}</p>${add}</section>`;
+    bindHistSeg(v); bindPhotoButtons(v); return;
+  }
+  if (!PH.find(p => p.id === cmpA)) cmpA = PH[0].id;
+  if (!PH.find(p => p.id === cmpB)) cmpB = PH[PH.length - 1].id;
+  const A = PH.find(p => p.id === cmpA), B = PH.find(p => p.id === cmpB);
+  const opts = sel => PH.map(p => `<option value="${p.id}" ${p.id === sel ? "selected" : ""}>${md(parse(p.date))}</option>`).join("");
+  v.innerHTML = histSeg() + `
+  <section class="card">
+    <h3>${ico("cam2")}${t("見比べる", "Compare")}<span class="grow"></span><span class="small muted">${t("真ん中を左右に動かす", "Drag the middle")}</span></h3>
+    <div class="cmp" id="cmp"><img src="${purl(A)}" alt=""><img class="after" src="${purl(B)}" alt=""><div class="bar2"></div><div class="knob">${ico("swap")}</div>
+      <span class="tag" style="left:10px">${md(parse(A.date))}</span><span class="tag" style="right:10px">${md(parse(B.date))}</span></div>
+    <div class="pick2"><label>${t("左（前）", "Left (before)")}<select id="selA">${opts(cmpA)}</select></label><label>${t("右（後）", "Right (after)")}<select id="selB">${opts(cmpB)}</select></label></div>
+    <div class="two" style="margin-top:12px"><button class="btn soft" id="play">▶ ${t("順番に見る", "Play")}</button><button class="btn soft" id="makeImg">${t("比較画像を作る", "Make image")}</button></div>
+  </section>
+  ${add}
+  <div class="glh" style="padding-left:4px">${t(`すべての写真（${PH.length}枚）`, `All photos (${PH.length})`)}</div>
+  <div class="pgrid">${[...PH].reverse().map(p => `<button data-ph="${p.id}"><img src="${purl(p)}" alt="" loading="lazy"><span>${md(parse(p.date))}</span></button>`).join("")}</div>
+  <p class="glf" style="padding:12px 4px">${t("写真はこのスマホの中だけに保存され、どこにも送られません。", "Photos stay on this phone and are never sent anywhere.")}</p>`;
+  bindHistSeg(v); bindPhotoButtons(v);
+  $("selA").onchange = e => { cmpA = e.target.value; viewPhotos(v); };
+  $("selB").onchange = e => { cmpB = e.target.value; viewPhotos(v); };
+  const cmp = $("cmp"), setCut = e => { const r = cmp.getBoundingClientRect(); cmp.style.setProperty("--cut", Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)) + "%"); };
+  cmp.addEventListener("pointerdown", e => { cmp.setPointerCapture(e.pointerId); setCut(e); });
+  cmp.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") setCut(e); });
+  $("play").onclick = playPhotos;
+  $("makeImg").onclick = () => makeCompare(A, B);
+  v.querySelectorAll("[data-ph]").forEach(b => b.onclick = () => openViewer(b.dataset.ph));
+}
+function bindPhotoButtons(v) {
+  v.querySelectorAll("[data-snap]").forEach(b => b.onclick = openCamera);
+  const fa = v.querySelector("#fromAlbum"); if (fa) fa.onclick = () => $("photoFile").click();
+}
+$("photoFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const url = URL.createObjectURL(f), im = new Image();
+    await new Promise((ok, bad) => { im.onload = ok; im.onerror = bad; im.src = url; });
+    const blob = await squareFrom(im, im.naturalWidth, im.naturalHeight, false); URL.revokeObjectURL(url);
+    const d = f.lastModified ? new Date(f.lastModified) : new Date();
+    await addPhoto(blob, ymd(d > new Date() ? new Date() : d));
+    tab = "hist"; histSub = "photo"; cmpB = PH[PH.length - 1].id; render();
+  } catch (err) { alert(t("この写真は読み込めませんでした。", "Could not read this photo.")); }
+};
+
+// ---- camera with a guide frame and the last photo as a see-through overlay
+let camStream = null, camFacing = "user", ghostOn = true;
+async function openCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("photoFile").click(); return; }
+  const el = $("cam"), last = PH[PH.length - 1];
+  el.hidden = false;
+  el.innerHTML = `<div class="msg">${t("口元を枠に合わせて、にっこり。", "Line your smile up with the frame and smile.")}${last ? `<br>${t("うすく見えているのは前回の写真です。", "The faint picture is your last photo.")}` : ""}</div>
+    <div class="view"><video id="camV" playsinline muted autoplay></video>${last ? `<img class="ghost" id="ghost" src="${purl(last)}" alt="" ${ghostOn ? "" : "hidden"}>` : ""}
+      <svg class="guide" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="12" y="22" width="76" height="56" rx="14" fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".6" stroke-dasharray="2 1.6"/><path d="M28 50 Q50 66 72 50" fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".5"/></svg></div>
+    <div class="ctrl"><button id="camX" aria-label="${t("閉じる", "Close")}">✕</button>${last ? `<button class="ghostbtn" id="ghostB" aria-pressed="${ghostOn}">${t("前回", "Last")}</button>` : `<span style="width:52px"></span>`}
+      <button class="shoot" id="shoot" aria-label="${t("撮る", "Shoot")}"></button><button id="flip" aria-label="${t("カメラ切替", "Flip camera")}">${ico("flip")}</button><span style="width:52px"></span></div>`;
+  $("camX").onclick = closeCamera;
+  if ($("ghostB")) $("ghostB").onclick = () => { ghostOn = !ghostOn; $("ghost").hidden = !ghostOn; $("ghostB").setAttribute("aria-pressed", ghostOn); };
+  $("flip").onclick = () => { camFacing = camFacing === "user" ? "environment" : "user"; startStream(); };
+  $("shoot").onclick = shoot;
+  await startStream();
+}
+async function startStream() {
+  if (camStream) camStream.getTracks().forEach(tr => tr.stop());
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: camFacing, width: {ideal: 1920}, height: {ideal: 1440}}, audio: false});
+    const v = $("camV"); if (!v) return; v.srcObject = camStream; v.classList.toggle("mirror", camFacing === "user"); await v.play().catch(() => {});
+  } catch (e) {
+    closeCamera(); alert(t("カメラを使えませんでした。アルバムから選んでください。", "The camera is not available. Please choose from your album.")); $("photoFile").click();
+  }
+}
+function closeCamera() { if (camStream) camStream.getTracks().forEach(tr => tr.stop()); camStream = null; $("cam").hidden = true; $("cam").innerHTML = ""; }
+async function shoot() {
+  const v = $("camV"); if (!v || !v.videoWidth) return;
+  buzz(15);
+  const blob = await squareFrom(v, v.videoWidth, v.videoHeight, camFacing === "user");
+  closeCamera(); await addPhoto(blob, ymd(new Date()));
+  tab = "hist"; histSub = "photo"; cmpB = PH[PH.length - 1].id; scrollTo(0, 0); render();
+}
+
+// ---- one photo: change the date, save it, delete it
+function openViewer(id) {
+  const ph = PH.find(p => p.id === id); if (!ph) return;
+  const el = $("viewer"); el.hidden = false;
+  el.innerHTML = `<button class="close" id="vX" aria-label="${t("閉じる", "Close")}">×</button><img src="${purl(ph)}" alt=""><div class="cap">${dayLabel(ph)}</div>
+    <div class="vbar"><input type="date" id="vD" value="${ph.date}"><button class="btn soft sm" id="vSave">${t("画像を保存", "Save image")}</button><button class="btn sm" id="vDel" style="background:var(--coral);color:#fff">${t("削除", "Delete")}</button></div>`;
+  $("vX").onclick = () => { el.hidden = true; el.innerHTML = ""; };
+  $("vD").onchange = async e => { if (!e.target.value) return; ph.date = e.target.value; await updatePhoto(ph); el.hidden = true; render(); };
+  $("vSave").onclick = () => shareBlob(ph.blob, `smile-${ph.date}.jpg`);
+  $("vDel").onclick = async () => { if (!confirm(t("この写真を削除しますか？元に戻せません。", "Delete this photo? This cannot be undone."))) return; await deletePhoto(id); el.hidden = true; el.innerHTML = ""; render(); };
+}
+async function shareBlob(blob, name) {
+  const file = new File([blob], name, {type: blob.type || "image/jpeg"});
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file]}); return; } catch (e) { if (e.name === "AbortError") return; } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// ---- time-lapse
+function playPhotos() {
+  const el = $("viewer"); el.hidden = false; let i = 0, timer;
+  el.innerHTML = `<button class="close" id="vX" aria-label="${t("閉じる", "Close")}">×</button><img id="pv" src="${purl(PH[0])}" alt=""><div class="cap" id="pc"></div><div class="meter" style="max-width:520px;width:100%;margin:12px auto 0;background:rgba(255,255,255,.15)"><i id="pm" style="width:0"></i></div>`;
+  const stepP = () => { const ph = PH[i]; $("pv").src = purl(ph); $("pc").textContent = `${md(parse(ph.date))} · ${dayLabel(ph)}`; $("pm").style.width = ((i + 1) / PH.length * 100) + "%"; i = (i + 1) % PH.length; timer = setTimeout(stepP, i === 0 ? 1600 : 800); };
+  $("vX").onclick = () => { clearTimeout(timer); el.hidden = true; el.innerHTML = ""; };
+  stepP();
+}
+
+// ---- before / after picture to keep or share
+async function makeCompare(A, B) {
+  const load = src => new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = src; });
+  const [a, b] = await Promise.all([load(purl(A)), load(purl(B))]);
+  const W = 1200, H = 760, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  g.fillStyle = "#f2f4f3"; g.fillRect(0, 0, W, H);
+  const font = w => `${w} 30px -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif`;
+  g.fillStyle = "#16201c"; g.font = font(800).replace("30px", "40px"); g.textAlign = "center"; g.fillText(t("笑顔の記録", "My smile progress"), W / 2, 66);
+  const box = (im, x, label, sub) => {
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(x, 100, 540, 540, 28) : g.rect(x, 100, 540, 540); g.clip(); g.drawImage(im, x, 100, 540, 540); g.restore();
+    g.fillStyle = "#16201c"; g.font = font(800); g.fillText(label, x + 270, 690); g.fillStyle = "#6b7672"; g.font = font(600).replace("30px", "24px"); g.fillText(sub, x + 270, 726);
+  };
+  box(a, 40, md(parse(A.date)), dayLabel(A)); box(b, 620, md(parse(B.date)), dayLabel(B));
+  g.fillStyle = "#1f8a6c"; g.beginPath(); g.moveTo(588, 360); g.lineTo(612, 370); g.lineTo(588, 380); g.fill();
+  g.fillStyle = "#9aa4a0"; g.font = font(600).replace("30px", "18px"); g.textAlign = "right"; g.fillText(t("矯正ノート", "Ortho Notebook"), W - 40, H - 14);
+  c.toBlob(bl => shareBlob(bl, `smile-${A.date}-${B.date}.jpg`), "image/jpeg", .9);
+}
+
+
+// ================= add to home screen guide (shown only in the browser, until installed or closed) =================
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (tab === "home" && $("ob").hidden) render(); });
+window.addEventListener("appinstalled", () => { installEvt = null; store.set("ortho-notebook-install", "done"); if (tab === "home") render(); });
+const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function installCard() {
+  if (isStandalone() || store.get("ortho-notebook-install")) return "";
+  const share = `<svg viewBox="0 0 24 24" style="width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+  let how;
+  if (installEvt) how = `<button class="btn main sm" id="instGo">${t("ホーム画面に追加", "Add to Home Screen")}</button>`;
+  else if (isIOS()) how = `<ol class="small" style="margin:0 0 4px 18px;display:grid;gap:4px">
+      <li>${t(`画面の下（または上）の ${share} 共有ボタンを押す`, `Tap the ${share} Share button`)}</li>
+      <li>${t("「ホーム画面に追加」を選ぶ（見つからなければ、下にスクロール）", "Choose “Add to Home Screen” (scroll down if you don't see it)")}</li>
+      <li>${t("右上の「追加」を押す", "Tap “Add”")}</li></ol>
+      <p class="small muted">${t("Safariで開いてください。LINEやインスタの中のブラウザでは追加できません。", "Open this page in Safari. In-app browsers (LINE, Instagram) can't add it.")}</p>`;
+  else how = `<p class="small">${t("ブラウザのメニュー（︙）から「ホーム画面に追加」または「アプリをインストール」を選んでください。", "Open the browser menu (⋮) and choose “Add to Home screen” or “Install app”.")}</p>`;
+  return `<section class="card"><h3>📲 ${t("アプリとして使う", "Use it as an app")}<span class="grow"></span><button class="link small" id="instX">${t("閉じる", "Close")}</button></h3>
+    <p class="small muted" style="margin-bottom:10px">${t("ホーム画面に追加すると、アイコンからすぐ開けて、電波がなくても使えます。", "Add it to your Home Screen to open it from an icon, even offline.")}</p>${how}</section>`;
+}
+function bindInstall(v) {
+  const x = v.querySelector("#instX"); if (x) x.onclick = () => { store.set("ortho-notebook-install", "closed"); render(); };
+  const go = v.querySelector("#instGo"); if (go) go.onclick = async () => { if (!installEvt) return; installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r.outcome === "accepted") store.set("ortho-notebook-install", "done"); render(); };
+}
+
+// ================= start =================
+function setLang(l) {
+  lang = l; store.set("ortho-notebook-lang", l); document.documentElement.lang = l;
+  if (!$("ob").hidden) renderOb(); else render();
+}
+document.documentElement.lang = lang;
+render();
+if (!S.setup) startOnboarding();
+loadPhotos().then(() => { if ($("ob").hidden && (tab === "home" || tab === "hist")) render(); });
+setInterval(tick, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && $("ob").hidden) render(); });
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
