@@ -97,6 +97,10 @@ h2{margin:0 0 6px;font-size:clamp(34px,4.5vw,48px)}
 .plist b{font-weight:400}
 .plist i{display:block;font-size:13px;color:var(--soft)}
 h3.sub{font-size:28px;color:var(--gold2);margin:36px 0 0}
+/* patient app */
+.appcard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.appcard img{width:96px;height:96px;border-radius:22px;border:1px solid var(--line)}
+@media(max-width:640px){.appcard{grid-template-columns:minmax(0,1fr)}.appcard img{width:72px;height:72px;border-radius:16px}}
 /* about */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
 .rules{list-style:none;margin:0;padding:0;counter-reset:r}
@@ -173,6 +177,19 @@ footer p{margin:0 0 8px;max-width:60em}
     <h2 class="din">LATEST REELS</h2>
     <p class="lead"><span class="ja">新しいリール 3 本。</span><span class="en">The three newest reels.</span></p>
     <div class="latest">{{LATEST}}</div>
+  </div>
+</section>
+
+<section class="band" id="app" style="border-bottom:1px solid var(--line)">
+  <div class="wrap appcard">
+    <img src="app/icon-180.png" alt="" width="96" height="96">
+    <div>
+      <h2 class="din">NAKAMON'S ORTHO NOTEBOOK</h2>
+      <p class="lead"><span class="ja">矯正治療中の患者さん向けの無料アプリ「ナカモンの矯正ノート」。アライナーの交換日、装着時間、顎間ゴムの掛け方、笑顔の写真の記録をひとつの画面で。登録なし、記録はスマホの中だけに残ります。</span><span class="en">A free app for patients in orthodontic treatment: aligner change days, wear time, elastics and smile photos in one place. No sign-up; the log stays on the phone.</span></p>
+      <div class="cta" style="margin-top:0">
+        <a class="btn din" href="app/"><span class="ja">アプリを開く</span><span class="en">OPEN THE APP</span> <small><span class="ja">無料・日本語 / English</span><span class="en">free · English / 日本語</span></small></a>
+      </div>
+    </div>
   </div>
 </section>
 
