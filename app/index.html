@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
-<title>矯正ノート | Ortho Notebook</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://*.goatcounter.com; media-src 'self' blob: mediastream:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>ナカモンの矯正ノート | Nakamon's Ortho Notebook</title>
 <meta name="description" content="矯正治療中の毎日の記録：アライナーの交換日、装着時間、顎間ゴム、通院日。データはスマホの中だけに保存します。">
 <meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1513" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="矯正ノート">
+<meta name="apple-mobile-web-app-title" content="ナカモンノート">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-512.png">
@@ -418,7 +418,7 @@ function render() {
   renderTabs();
   const now = new Date();
   const T = {home: [mdw(now), t("今日", "Today")], hist: [t("装着時間・ゴム・笑顔の写真", "Wear, elastics & smile photos"), t("記録", "History")],
-             band: [t("顎間ゴム", "Elastics"), t("ゴムの掛け方", "My elastics")], set: [t("矯正ノート", "Ortho Notebook"), t("設定", "Settings")], naka: [t("ミニゲーム・コレクション", "Games & collection"), t("ナカモン", "Nakamon")]}[tab];
+             band: [t("顎間ゴム", "Elastics"), t("ゴムの掛け方", "My elastics")], set: [t("ナカモンの矯正ノート", "Nakamon's Ortho Notebook"), t("設定", "Settings")], naka: [t("ミニゲーム・コレクション", "Games & collection"), t("ナカモン", "Nakamon")]}[tab];
   $("sub").textContent = T[0]; $("title").textContent = T[1];
   const v = $("view"); v.className = ""; void v.offsetWidth; v.className = "fade";
   ({home: viewHome, hist: viewHist, band: viewBand, set: viewSet, naka: viewNaka})[tab](v);
@@ -719,6 +719,8 @@ function viewSet(v) {
     <input type="file" id="impFile" accept="application/json,.json" hidden>
   </div>
   <p class="glf">${t("記録と写真はこのスマホの中だけに保存され、どこにも送られません。機種変更のときはバックアップを使ってください（写真はバックアップに入らないので、残したい写真は「記録」の笑顔の写真から1枚ずつ保存してください）。", "Your log and photos stay on this phone and are never sent anywhere. Use a backup when you change phones (photos are not in the backup: save the ones you want from History → Smile photos).")}</p>
+  ${GC ? `<div class="gl" style="margin-top:12px"><div class="gi"><span class="grow">${t("利用数の匿名カウント", "Anonymous usage count")}</span><button class="sw" role="switch" id="cntOn" aria-checked="${countOn()}" aria-label="${t("利用数の匿名カウント", "Anonymous usage count")}"></button></div></div>
+  <p class="glf">${t("アプリが開かれた回数・ホーム画面に追加された数だけを、個人を特定しない形で数えています。記録や写真は送りません。", "Only how often the app is opened and added to Home Screens is counted, without identifying you. Your log and photos are never sent.")}</p>` : ""}
   <div class="glh">${t("表示", "Display")}</div>
   <div class="gl"><div class="gi"><span class="grow">${t("言語", "Language")}</span><div class="seg" style="width:50%"><button data-lang="ja" aria-pressed="${lang === "ja"}">日本語</button><button data-lang="en" aria-pressed="${lang === "en"}">English</button></div></div></div>
   <div class="glh">${t("このアプリについて", "About")}</div>
@@ -730,6 +732,7 @@ function viewSet(v) {
   bindAl(v, () => viewSet(v));
   v.querySelectorAll("[data-v]").forEach(inp => inp[inp.tagName === "TEXTAREA" ? "oninput" : "onchange"] = () => { S.visit[inp.dataset.v] = inp.value; save(); });
   $("ics").onclick = exportIcs;
+  if ($("cntOn")) $("cntOn").onclick = () => { store.set("ortho-notebook-count", countOn() ? "off" : "on"); viewSet(v); };
   $("exp").onclick = () => download(`ortho-notebook-${ymd(new Date())}.json`, JSON.stringify(S, null, 1), "application/json");
   $("imp").onclick = () => $("impFile").click();
   $("impFile").onchange = importBackup;
@@ -762,7 +765,7 @@ function exportIcs() {
     } else add(`visit-${icsDate(d)}`, `DTSTART;VALUE=DATE:${icsDate(d)}`, `DTEND;VALUE=DATE:${icsDate(addDays(d, 1))}`, t("矯正の通院", "Orthodontic visit"), S.visit.note, 480);
   }
   if (!ev.length) { alert(t("先にアライナーの番号・間隔か、通院日を入れてください。", "Add your aligner number and interval, or a visit date, first.")); return; }
-  download("ortho-notebook.ics", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ortho Notebook//EN", "CALSCALE:GREGORIAN", ...ev, "END:VCALENDAR"].join("\r\n") + "\r\n", "text/calendar");
+  download("ortho-notebook.ics", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nakamon's Ortho Notebook//EN", "CALSCALE:GREGORIAN", ...ev, "END:VCALENDAR"].join("\r\n") + "\r\n", "text/calendar");
 }
 async function importBackup(e) {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -790,7 +793,7 @@ function renderOb() {
       <div>${ico("tray")}<p><b>${t("アライナーの交換日", "Aligner change days")}</b><span>${t("何曜日に何番へ替えるかがすぐ分かる", "See which day and which number")}</span></p></div>
       <div>${ico("clock")}<p><b>${t("装着時間の記録", "Wear time")}</b><span>${t("外す・つけるをタップするだけ", "Just tap out and in")}</span></p></div>
       <div>${ico("band")}<p><b>${t("ゴムの掛け方とチェック", "Elastics")}</b><span>${t("掛け方を図で残して、毎日チェック", "Save the pattern, tick them off daily")}</span></p></div>
-      <div>${ico("lock")}<p><b>${t("データはスマホの中だけ", "Private by design")}</b><span>${t("登録なし。どこにも送りません", "No sign-up. Nothing leaves your phone")}</span></p></div>
+      <div>${ico("lock")}<p><b>${t("データはスマホの中だけ", "Private by design")}</b><span>${t("登録なし。記録はどこにも送りません", "No sign-up. Your log never leaves your phone")}</span></p></div>
     </div>
     <div class="foot"><button class="btn main" data-next>${t("はじめる", "Get started")}</button></div>`;
   if (ob === 1) h = `${dots}<h2>${t("どの矯正をしていますか？", "What are you wearing?")}</h2><p class="lead">${t("あとで設定から変えられます。", "You can change this later in Settings.")}</p>
@@ -1649,7 +1652,7 @@ async function makeCompare(A, B) {
   };
   box(a, 40, md(parse(A.date)), dayLabel(A)); box(b, 620, md(parse(B.date)), dayLabel(B));
   g.fillStyle = "#1f8a6c"; g.beginPath(); g.moveTo(588, 360); g.lineTo(612, 370); g.lineTo(588, 380); g.fill();
-  g.fillStyle = "#9aa4a0"; g.font = font(600).replace("30px", "18px"); g.textAlign = "right"; g.fillText(t("矯正ノート", "Ortho Notebook"), W - 40, H - 14);
+  g.fillStyle = "#9aa4a0"; g.font = font(600).replace("30px", "18px"); g.textAlign = "right"; g.fillText(t("ナカモンの矯正ノート", "Nakamon's Ortho Notebook"), W - 40, H - 14);
   c.toBlob(bl => shareBlob(bl, `smile-${A.date}-${B.date}.jpg`), "image/jpeg", .9);
 }
 
@@ -1679,6 +1682,24 @@ function bindInstall(v) {
   const go = v.querySelector("#instGo"); if (go) go.onclick = async () => { if (!installEvt) return; installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r.outcome === "accepted") store.set("ortho-notebook-install", "done"); render(); };
 }
 
+// ================= anonymous usage count (GoatCounter pixel; nothing is sent while GC is empty) =================
+const GC = "";   // GoatCounter site code, e.g. "nakamon" for nakamon.goatcounter.com
+const countOn = () => store.get("ortho-notebook-count") !== "off";
+function countHit(path) {
+  if (!GC || location.protocol !== "https:" || !countOn()) return;
+  const i = new Image(); i.referrerPolicy = "no-referrer";
+  i.src = `https://${GC}.goatcounter.com/count?p=${encodeURIComponent(path)}&t=${encodeURIComponent(path)}&rnd=${Math.random().toString(36).slice(2)}`;
+}
+function countStart() {   // first open, first open as a Home Screen app, and once a day per device
+  if (!GC || location.protocol !== "https:" || !countOn()) return;
+  const k = "ortho-notebook-counted", today = ymd(new Date()), mode = isStandalone() ? "app" : "web"; let c = {};
+  try { c = JSON.parse(store.get(k) || "{}"); } catch (e) {}
+  if (!c.first) { countHit("/first-open"); c.first = today; }
+  if (mode === "app" && !c.app) { countHit("/installed"); c.app = today; }
+  if (c.day !== today) { countHit("/daily-" + mode); c.day = today; }
+  store.set(k, JSON.stringify(c));
+}
+
 // ================= start =================
 function setLang(l) {
   lang = l; store.set("ortho-notebook-lang", l); document.documentElement.lang = l;
@@ -1689,6 +1710,7 @@ render();
 if (!S.setup) startOnboarding();
 loadPhotos().then(() => { if ($("ob").hidden && (tab === "home" || tab === "hist")) render(); });
 setInterval(tick, 1000);
+countStart();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && $("ob").hidden) render(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

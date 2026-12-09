@@ -1,7 +1,7 @@
 {
-  "name": "矯正ノート",
-  "short_name": "矯正ノート",
-  "description": "矯正治療中の毎日の記録 / Ortho Notebook",
+  "name": "ナカモンの矯正ノート",
+  "short_name": "ナカモンノート",
+  "description": "矯正治療中の毎日の記録 / Nakamon's Ortho Notebook",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
