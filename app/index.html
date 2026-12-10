@@ -602,7 +602,7 @@ function viewHist(v) {
     : S.el.on ? `<span><i style="background:var(--main)"></i>${t("ゴムを全部替えた日", "All elastics done")}</span>` : "";
   h.push(`<section class="card"><div class="mhead"><h4>${title}</h4><button id="mPrev" aria-label="${t("前の月", "Previous month")}">${ico("left")}</button><button id="mNext" aria-label="${t("次の月", "Next month")}" ${canNext ? "" : "disabled"}>${ico("right")}</button></div>
     <div class="cal">${cells}</div>${legend ? `<div class="legend">${legend}</div>` : ""}<div id="dayInfo"></div></section>`);
-  if (usesAligner() || (S.el.on && S.el.times > 0)) h.unshift(`<button class="btn soft" id="toDr" style="margin-bottom:14px">${ico("qr", 'style="width:20px;height:20px"')}${t("先生に見せる（QRコード）", "Show my orthodontist (QR code)")}</button>`);
+  h.unshift(`<button class="btn soft" id="toDr" style="margin-bottom:14px">${ico("qr", 'style="width:20px;height:20px"')}${t("先生に見せる（QRコード）", "Show my orthodontist (QR code)")}</button>`);
   v.innerHTML = histSeg() + h.join("");
   if ($("toDr")) $("toDr").onclick = openReport;
   bindHistSeg(v);
