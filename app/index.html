@@ -323,7 +323,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
-const APP_VER = "13";   // keep in step with the cache name in sw.js
+const APP_VER = "14";   // keep in step with the cache name in sw.js
 const KEY = "ortho-notebook";
 const BLANK = () => ({setup: false, type: "aligner",
   al: {num: null, total: null, start: "", days: null, goal: null},
@@ -968,7 +968,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && G &
 // ================= rewards: points, outfits, badges =================
 // Points: +10 for each past day the app was opened and the aligners were worn 20 h or more; +5 for each past day all elastics were changed;
 // plus points for clearing a mini game (added at once, up to GAME_CAP a day).
-const PT_DAY = 10, PT_EL = 5, WEAR_H = 20, GAME_CAP = 20;
+const PT_DAY = 10, PT_EL = 5, WEAR_H = 20, GAME_CAP = 50;
 const PT_GAME = {catch: 5, germ: 5, darts: 5, pool: 10, memory: 10}, PT_PLAYED = 3;   // PT_PLAYED: Brush Catch / Plaque Buster ended early (game over)
 function gameReward(id, pts = PT_GAME[id]) {   // call once when a round ends; returns a line for the result panel
   const d = ymd(new Date()); if (!S.g.gpDay || S.g.gpDay.d !== d) S.g.gpDay = {d, n: 0};
