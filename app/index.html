@@ -246,6 +246,33 @@ svg.teeth{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 .badge span{font-size:10.5px;color:var(--soft);line-height:1.3}
 .meter{height:8px;border-radius:99px;background:var(--fill);overflow:hidden;margin:6px 0 2px}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--main),#6fd3b0);border-radius:99px}
+/* roulette, poker, sugoroku */
+.rl,.pk,.sg{width:min(380px,100%);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.rlwrap{position:relative;width:min(250px,64vw,calc(100dvh - 430px));min-width:150px}.rlw{width:100%;display:block;overflow:visible}
+#rlRot{transform-origin:110px 110px;transform-box:view-box}
+.rlres{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:2px;pointer-events:none;color:#fff;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.rlres b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:20px;border:2px solid #d8b36a}.rlres span{font-size:14px}
+.rlbets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
+.rlbets button{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 2px;font-weight:800;font-size:13px;line-height:1.15}
+.rlbets button small{display:block;font-size:10px;font-weight:600;opacity:.8}
+.rlbets button.r{background:#c3202b}.rlbets button.k{background:#16181a}.rlbets button.z{background:#1f8a4c}
+.rlbets button[aria-pressed="true"]{border-color:#ffd75e;box-shadow:0 0 0 2px #ffd75e}
+.rlamt{width:100%}.rl .btn,.pk .btn,.sg .btn{width:100%}
+.pk .pktab{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:11.5px;color:#fff;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px}
+.pktab div{display:flex;justify-content:space-between;opacity:.85}.pktab div.on{color:#ffd75e;opacity:1;font-weight:800}
+.pkmsg{min-height:24px;color:#fff;font-weight:700;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.5)}.pkmsg b{color:#ffd75e}
+.pkrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
+.pkrow .pc u{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:11px;font-weight:800;color:#ffd75e;text-decoration:none;opacity:0;transform:rotateY(180deg)}
+.pkrow .pc.hold{translate:0 -10px}.pkrow .pc.hold u{opacity:1}.pkrow .pc.hold em{box-shadow:0 0 0 3px #ffd75e,0 6px 12px rgba(0,0,0,.25)}
+.pkrow{margin-bottom:22px}
+.sgb{position:relative;display:grid;gap:5px;width:100%;flex:1;max-height:calc(100dvh - 300px);min-height:220px}
+.sq{background:#fff;border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.08);display:grid;place-items:center;align-content:center;font-size:clamp(16px,5vw,22px);line-height:1}
+.sq small{font-size:9.5px;color:#8a8f8c;font-weight:700;margin-top:2px}
+.sq.start,.sq.goal{background:#ffd75e}.sq.snack,.sq.forgot{background:#ffe1e1}.sq.visit,.sq.gift{background:#dff3ff}.sq.wear,.sq.brush{background:#e3f6ea}
+.sgme{position:absolute;width:34px;transition:left .2s,top .2s;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));pointer-events:none}
+.sgmsg{min-height:24px;font-weight:800;font-size:16px;color:#16201c;text-align:center}
+.sg .die{font-size:24px;vertical-align:-3px}
+.game.light .ghud{color:#16201c}
 /* germ & memory games */
 .gbody{position:absolute;inset:calc(env(safe-area-inset-top) + 96px) 16px calc(env(safe-area-inset-bottom) + 24px);display:grid;place-items:center}
 .ggrid{display:grid;gap:10px;width:min(360px,100%)}
@@ -323,7 +350,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
-const APP_VER = "14";   // keep in step with the cache name in sw.js
+const APP_VER = "16";   // keep in step with the cache name in sw.js
 const KEY = "ortho-notebook";
 const BLANK = () => ({setup: false, type: "aligner",
   al: {num: null, total: null, start: "", days: null, goal: null},
@@ -882,7 +909,7 @@ function gamePanel(kind) {
     const sc = G.score, isBest = sc > best; if (isBest) { S.g.best.catch = sc; save(); }
     const msg = sc >= 40 ? t("すごすぎ！ はみがきマスターだワン！", "Incredible! A true brushing master!") : sc >= 20 ? t("やるね！ 歯もよろこんでるよ", "Nice! Your teeth are happy!") : t("おしい！ もう一回いってみよう", "So close! Try again!");
     P.innerHTML = `<div class="box"><img src="../nakamon.png" alt=""><h2>${G.lives <= 0 ? t("ゲームオーバー", "Game over") : t("タイムアップ！", "Time's up!")}</h2>
-      <div class="big">${sc}</div><p>${isBest ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)}</p>${gameReward("catch", G.lives > 0 ? PT_GAME.catch : PT_PLAYED)}<p style="color:var(--ink);font-weight:600;margin:10px 0 18px">${msg}</p>
+      <div class="big">${sc}</div><p>${isBest ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)}</p>${gameReward("catch", gamePts.catch(sc))}<p style="color:var(--ink);font-weight:600;margin:10px 0 18px">${msg}</p>
       <button class="btn main" id="gGo">${t("もう一回", "Play again")}</button><button class="btn soft" id="gBack">${t("もどる", "Back")}</button></div>`;
     $("gBack").onclick = closeGame;
   }
@@ -966,11 +993,19 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && G &
 
 
 // ================= rewards: points, outfits, badges =================
-// Points: +10 for each past day the app was opened and the aligners were worn 20 h or more; +5 for each past day all elastics were changed;
-// plus points for clearing a mini game (added at once, up to GAME_CAP a day).
-const PT_DAY = 10, PT_EL = 5, WEAR_H = 20, GAME_CAP = 50;
-const PT_GAME = {catch: 5, germ: 5, darts: 5, pool: 10, memory: 10}, PT_PLAYED = 3;   // PT_PLAYED: Brush Catch / Plaque Buster ended early (game over)
-function gameReward(id, pts = PT_GAME[id]) {   // call once when a round ends; returns a line for the result panel
+// Points: +100 for each past day the app was opened and the aligners were worn 20 h or more; +50 for each past day all elastics were changed;
+// plus the points scored in a mini game (added at once, up to GAME_CAP a day). See gamePts for how each game's score becomes points.
+const PT_DAY = 100, PT_EL = 50, WEAR_H = 20, GAME_CAP = 500;
+const gamePts = {
+  catch: sc => sc, germ: sc => sc,                      // the score as it is
+  darts: sc => Math.round(sc / 10),                     // count-up scores run to about 1000
+  pool: shots => Math.max(10, 100 - shots * 3),         // fewer shots, more points
+  memory: moves => Math.max(10, 100 - moves * 3),       // fewer moves, more points
+  roulette: chips => Math.max(10, Math.round(chips / 2)), poker: coins => Math.max(10, Math.round(coins / 2)),   // play chips and coins start at 100
+  sugoroku: coins => Math.max(10, coins),
+};
+function gameReward(id, pts) {   // call once when a round ends; returns a line for the result panel
+  if (!(pts > 0)) return "";
   const d = ymd(new Date()); if (!S.g.gpDay || S.g.gpDay.d !== d) S.g.gpDay = {d, n: 0};
   const add = Math.min(pts || 0, GAME_CAP - S.g.gpDay.n);
   if (add <= 0) return `<div class="gpt done">${t(`今日のゲームポイントは上限（🦴${GAME_CAP}）に達しました`, `Today's game points are maxed out (🦴${GAME_CAP})`)}</div>`;
@@ -979,10 +1014,13 @@ function gameReward(id, pts = PT_GAME[id]) {   // call once when a round ends; r
 }
 const GAMES = [
   {id: "catch", e: "🪥", ja: "はみがきキャッチ", en: "Brush Catch", dj: "落ちてくる歯ブラシをキャッチ。連続でコンボ", de: "Catch the brushes. Chain catches for combos", cost: 0},
-  {id: "germ", e: "🦷", ja: "プラークバスター", en: "Plaque Buster", dj: "むし歯になる前にプラークを落とす", de: "Clear plaque before it becomes a cavity", cost: 120},
   {id: "darts", e: "🎯", ja: "ダーツ", en: "Darts", dj: "カウントアップ 8ラウンド24投", de: "Count-up, 8 rounds of 3 darts", cost: 150},
-  {id: "pool", e: "🎱", ja: "ビリヤード", en: "Billiards", dj: "9個のボールを少ない打数で落とす", de: "Pot all nine balls in the fewest shots", cost: 200},
-  {id: "memory", e: "🃏", ja: "トランプ神経衰弱", en: "Concentration", dj: "同じ数字のカードをそろえる", de: "Match cards of the same rank", cost: 250},
+  {id: "germ", e: "🦷", ja: "プラークバスター", en: "Plaque Buster", dj: "むし歯になる前にプラークを落とす", de: "Clear plaque before it becomes a cavity", cost: 500},
+  {id: "pool", e: "🎱", ja: "ビリヤード", en: "Billiards", dj: "9個のボールを少ない打数で落とす", de: "Pot all nine balls in the fewest shots", cost: 1000},
+  {id: "memory", e: "🃏", ja: "トランプ神経衰弱", en: "Concentration", dj: "同じ数字のカードをそろえる", de: "Match cards of the same rank", cost: 1800},
+  {id: "roulette", e: "🎡", ja: "ルーレット", en: "Roulette", dj: "赤・黒・数字に賭けて10回まわす", de: "Bet on red, black or numbers, 10 spins", cost: 3000},
+  {id: "poker", e: "♠️", ja: "ポーカー", en: "Poker", dj: "残すカードを選んで役をつくる 10回勝負", de: "Hold, draw and make hands, 10 rounds", cost: 4500},
+  {id: "sugoroku", e: "🎲", ja: "きょうせいすごろく", en: "Ortho Sugoroku", dj: "矯正スタートからゴールまで。いい習慣でコイン", de: "From first aligner to the last day; good habits pay", cost: 6500},
 ];
 const BADGES = [
   {id: "first20", e: "🌱", ja: "はじめの一歩", en: "First step", dj: "20時間以上の日 1日", de: "First 20 h+ day", ok: s => s.days >= 1},
@@ -1034,8 +1072,7 @@ function viewNaka(v) {
   let h = `<section class="card room">${dressed(150)}
     <div class="pts num">🦴 ${bal}<small>pt</small></div>
     ${nextCost ? `<div style="max-width:240px;margin:8px auto 0"><div class="meter"><i style="width:${Math.min(100, bal / nextCost * 100)}%"></i></div><div class="small muted">${t(`次のごほうびまで あと 🦴${nextCost - bal}`, `🦴${nextCost - bal} to the next reward`)}</div></div>` : ""}
-    <p class="earn">${usesAligner() ? t(`ためかた<br>20時間以上つけた日 +${PT_DAY}／ゴムを全部替えた日 +${PT_EL}<br>（その日が終わると、次の日にたまります）<br>ミニゲームを最後まで遊ぶ +3〜10（1日 🦴${GAME_CAP} まで・すぐたまります）`, `Earn: 20 h+ wear day +${PT_DAY} · all elastics done +${PT_EL}<br>(added the day after)<br>Finish a mini game +3–10 (up to 🦴${GAME_CAP} a day, added at once)`)
-      : t(`ためかた<br>ゴムを全部替えた日 +${PT_EL}（その日が終わると、次の日にたまります）<br>ミニゲームを最後まで遊ぶ +3〜10（1日 🦴${GAME_CAP} まで・すぐたまります）`, `Earn: all elastics done +${PT_EL} (added the day after)<br>Finish a mini game +3–10 (up to 🦴${GAME_CAP} a day, added at once)`)}</p></section>
+    <p class="earn">${t("ためかた", "How to earn")}<br>${usesAligner() ? t(`20時間以上つけた日 +${PT_DAY}／`, `20 h+ wear day +${PT_DAY} · `) : ""}${t(`ゴムを全部替えた日 +${PT_EL}<br>（その日が終わると、次の日にたまります）`, `all elastics done +${PT_EL}<br>(added the day after)`)}<br>${t(`ミニゲームのスコアがそのままポイントに（ダーツは1/10、ルーレット・ポーカーは残ったチップの半分、ビリヤード・神経衰弱は少ない打数・手数ほど多く）。1日 🦴${GAME_CAP} まで・すぐたまります<br>ゲームでためたポイントでも、次のゲームを解放できます`, `Mini-game scores become points (Darts ÷10; Roulette and Poker: half your chips left; Billiards and Concentration: fewer shots or moves, more points). Up to 🦴${GAME_CAP} a day, added at once.<br>Points from games can unlock the next game too`)}</p></section>
     <div class="seg" style="margin:4px 0 6px"><button data-sub="games" aria-pressed="${nakaSub === "games"}">${t("ミニゲーム", "Games")}</button><button data-sub="col" aria-pressed="${nakaSub === "col"}">${t("コレクション", "Collection")}</button></div>`;
   if (nakaSub === "games") {
     h += `<div style="margin-top:12px">` + GAMES.map(g => {
@@ -1058,7 +1095,7 @@ function viewNaka(v) {
     const g = GAMES.find(x => x.id === b.dataset.unlock), st2 = rewardStats();
     if (st2.balance >= g.cost && confirm(t(`「${g.ja}」を 🦴${g.cost} で解放しますか？`, `Unlock ${g.en} for 🦴${g.cost}?`))) { S.g.spent += g.cost; S.g.owned.push("game:" + g.id); save(); buzz(20); viewNaka(v); }
   });
-  v.querySelectorAll("[data-play]").forEach(b => b.onclick = () => ({catch: openGame, germ: openGerm, memory: openMemory, darts: openDarts, pool: openPool})[b.dataset.play]());
+  v.querySelectorAll("[data-play]").forEach(b => b.onclick = () => ({catch: openGame, germ: openGerm, memory: openMemory, darts: openDarts, pool: openPool, roulette: openRoulette, poker: openPoker, sugoroku: openSugoroku})[b.dataset.play]());
 }
 
 // ================= shared shell for the DOM mini games =================
@@ -1160,7 +1197,7 @@ function dartStep(dt) {
 function dartOver() {
   MG.run = false; MG.round = 8; const sc = MG.score, best = S.g.best.darts || 0; if (sc > best) { S.g.best.darts = sc; save(); }
   miniOver(t("ゲーム終了", "Finished"), sc, sc > best ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`),
-    sc >= 700 ? t("プロ並み！ 吸い込まれるようにブルへ", "Pro level!") : sc >= 450 ? t("いい腕前。フォームが安定してるね", "Great arm. Nice steady form.") : t("肩の力を抜いて、すっと押し出すように", "Relax your shoulder and push the dart out smoothly."), dartStart, gameReward("darts"));
+    sc >= 700 ? t("プロ並み！ 吸い込まれるようにブルへ", "Pro level!") : sc >= 450 ? t("いい腕前。フォームが安定してるね", "Great arm. Nice steady form.") : t("肩の力を抜いて、すっと押し出すように", "Relax your shoulder and push the dart out smoothly."), dartStart, gameReward("darts", gamePts.darts(sc)));
 }
 function dartPic(c, x, y, s, tilt, a = 1) {
   c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(-.5 + tilt); c.scale(s, s);
@@ -1300,7 +1337,7 @@ function poolSettle() {
 function poolOver() {
   const sc = MG.shots, best = S.g.best.pool || 0, isBest = !best || sc < best; if (isBest) { S.g.best.pool = sc; save(); }
   miniOver(t("クリア！", "Cleared!"), t(`${sc}打`, `${sc} shots`), isBest ? t("🎉 ベスト更新！", "🎉 New best!") : t(`ベスト ${best}打`, `Best ${best} shots`),
-    sc <= 12 ? t("プロのハスラー並み！", "Pro hustler level!") : sc <= 20 ? t("いいキューさばき！", "Nice cue work!") : t("次はもっと少ない打数で", "Try for fewer shots next time"), poolStart, gameReward("pool"));
+    sc <= 12 ? t("プロのハスラー並み！", "Pro hustler level!") : sc <= 20 ? t("いいキューさばき！", "Nice cue work!") : t("次はもっと少ない打数で", "Try for fewer shots next time"), poolStart, gameReward("pool", gamePts.pool(sc)));
 }
 function drawBall(c, x, y, r, n) {
   c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x + r * .25, y + r * .35, r * .95, r * .85, 0, 0, 7); c.fill();
@@ -1411,7 +1448,7 @@ function germOver() {
   const sc = MG.score, best = S.g.best.germ; if (sc > best) { S.g.best.germ = sc; save(); }
   const cav = MG.teeth.filter(tt => tt.cav).length;
   miniOver(MG.lives <= 0 ? t("むし歯が3本…", "Three cavities…") : t("タイムアップ！", "Time's up!"), sc, (sc > best ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)) + t(`・むし歯 ${cav}本`, ` · ${cav} cavities`),
-    !cav && sc >= 30 ? t("むし歯ゼロ！ 完璧なブラッシング", "No cavities. Perfect brushing!") : sc >= 30 ? t("プラーク、ほぼ全滅！", "Plaque nearly wiped out!") : sc >= 15 ? t("いい調子。早めに落とすのがコツ", "Good. The trick is to get it early.") : t("もう一回チャレンジしよう", "Let's try again!"), germStart, gameReward("germ", MG.lives > 0 ? PT_GAME.germ : PT_PLAYED));
+    !cav && sc >= 30 ? t("むし歯ゼロ！ 完璧なブラッシング", "No cavities. Perfect brushing!") : sc >= 30 ? t("プラーク、ほぼ全滅！", "Plaque nearly wiped out!") : sc >= 15 ? t("いい調子。早めに落とすのがコツ", "Good. The trick is to get it early.") : t("もう一回チャレンジしよう", "Let's try again!"), germStart, gameReward("germ", gamePts.germ(sc)));
 }
 function drawTooth(c, tt) {
   const w = tt.w, d = tt.d, j = tt.j;
@@ -1498,9 +1535,192 @@ function memOver() {
   const isBest = !best || mv < best; if (isBest) { S.g.best.cards = mv; save(); }
   $("mTime").textContent = sec + t("秒", "s");
   miniOver(t("クリア！", "Cleared!"), t(`${mv}手`, `${mv} moves`), (isBest ? t("🎉 ベスト更新！ ", "🎉 New best! ") : t(`ベスト ${best}手・`, `Best ${best} · `)) + t(`${sec}秒`, `${sec} s`),
-    mv <= 15 ? t("記憶力、すごすぎる…！", "Incredible memory!") : mv <= 22 ? t("いい集中力！", "Great focus!") : t("クリアおめでとう！", "You cleared it!"), memStart, gameReward("memory"));
+    mv <= 15 ? t("記憶力、すごすぎる…！", "Incredible memory!") : mv <= 22 ? t("いい集中力！", "Great focus!") : t("クリアおめでとう！", "You cleared it!"), memStart, gameReward("memory", gamePts.memory(mv)));
 }
 
+
+// ================= Roulette (European wheel, play chips only) =================
+const RL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+const RL_RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+const RL_SPINS = 10, RL_START = 100;
+const RL_BETS = [
+  {id: "red", ja: "赤", en: "Red", x: 2, ok: n => RL_RED.has(n)}, {id: "black", ja: "黒", en: "Black", x: 2, ok: n => n && !RL_RED.has(n)},
+  {id: "odd", ja: "奇数", en: "Odd", x: 2, ok: n => n % 2 === 1}, {id: "even", ja: "偶数", en: "Even", x: 2, ok: n => n && n % 2 === 0},
+  {id: "lo", ja: "1〜18", en: "1–18", x: 2, ok: n => n >= 1 && n <= 18}, {id: "hi", ja: "19〜36", en: "19–36", x: 2, ok: n => n >= 19},
+  {id: "d1", ja: "1〜12", en: "1–12", x: 3, ok: n => n >= 1 && n <= 12}, {id: "d2", ja: "13〜24", en: "13–24", x: 3, ok: n => n >= 13 && n <= 24},
+  {id: "d3", ja: "25〜36", en: "25–36", x: 3, ok: n => n >= 25}, {id: "zero", ja: "0", en: "0", x: 36, ok: n => n === 0},
+];
+function rlWheel() {
+  const N = RL_ORDER.length, a = 360 / N, R = 100, seg = (i, r1, r2) => {
+    const p = (r, d) => { const q = (d - 90) * Math.PI / 180; return `${(110 + r * Math.cos(q)).toFixed(2)} ${(110 + r * Math.sin(q)).toFixed(2)}`; };
+    const s = i * a - a / 2, e = s + a; return `M${p(r1, s)} L${p(r2, s)} A${r2} ${r2} 0 0 1 ${p(r2, e)} L${p(r1, e)} A${r1} ${r1} 0 0 0 ${p(r1, s)}Z`;
+  };
+  return `<svg viewBox="0 0 220 220" class="rlw"><circle cx="110" cy="110" r="108" fill="#5a3416"/><g id="rlRot">${RL_ORDER.map((n, i) =>
+    `<path d="${seg(i, 62, R)}" fill="${n === 0 ? "#1f8a4c" : RL_RED.has(n) ? "#c3202b" : "#16181a"}" stroke="#d8b36a" stroke-width=".6"/>` +
+    `<text x="110" y="${110 - 88}" transform="rotate(${i * a} 110 110)" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="Georgia,serif">${n}</text>`).join("")}
+    <circle cx="110" cy="110" r="62" fill="#2c6b48" stroke="#d8b36a" stroke-width="2"/><circle cx="110" cy="110" r="20" fill="#d8b36a"/><circle cx="110" cy="110" r="7" fill="#8a6a2a"/></g>
+    <path d="M110 4 L103 -8 L117 -8Z" fill="#ffd75e" stroke="#5a3416" transform="translate(0 14)"/></svg>`;
+}
+function openRoulette() {
+  shell(t("ルーレット", "Roulette"), `<p>${t("赤・黒・奇数・偶数などにチップを賭けて、ルーレットを回します。10回まわして、チップを増やしてください（本物のお金は使いません）。", "Bet chips on red, black, odd, even and more, then spin. Ten spins: grow your chips. (No real money.)")}</p><div class="rules"><div><span>🪙</span>${t(`チップ${RL_START}枚`, `${RL_START} chips`)}</div><div><span>🎡</span>${t("10回", "10 spins")}</div><div><span>✖️</span>${t("2〜36倍", "×2–×36")}</div></div>`, rlStart);
+  $("game").style.background = "radial-gradient(circle at 50% 35%,#2f7d52,#123b27 85%)"; $("game").classList.add("dark");
+}
+function rlStart() {
+  MG = {chips: RL_START, spin: 0, bet: "red", amt: 10, rot: 0, busy: false};
+  $("mBody").innerHTML = `<div class="rl"><div class="rlwrap">${rlWheel()}<div class="rlres" id="rlRes"></div></div>
+    <div class="rlbets">${RL_BETS.map(b => `<button data-b="${b.id}" class="${b.id === "red" ? "r" : b.id === "black" ? "k" : b.id === "zero" ? "z" : ""}">${t(b.ja, b.en)}<small>×${b.x}</small></button>`).join("")}</div>
+    <div class="seg rlamt">${[10, 20, 50].map(n => `<button data-a="${n}">🪙${n}</button>`).join("")}</div>
+    <button class="btn main" id="rlGo">${t("まわす", "Spin")}</button></div>`;
+  $("mBody").querySelectorAll("[data-b]").forEach(b => b.onclick = () => { if (!MG.busy) { MG.bet = b.dataset.b; rlUI(); } });
+  $("mBody").querySelectorAll("[data-a]").forEach(b => b.onclick = () => { if (!MG.busy) { MG.amt = +b.dataset.a; rlUI(); } });
+  $("rlGo").onclick = rlSpin; rlUI();
+}
+function rlUI() {
+  $("mScore").textContent = "🪙" + MG.chips; $("mTime").textContent = `${Math.min(RL_SPINS, MG.spin + 1)}/${RL_SPINS}`;
+  if (MG.amt > MG.chips) MG.amt = [50, 20, 10].find(n => n <= MG.chips) || MG.chips;
+  $("mBody").querySelectorAll("[data-b]").forEach(b => b.setAttribute("aria-pressed", b.dataset.b === MG.bet));
+  $("mBody").querySelectorAll("[data-a]").forEach(b => { b.setAttribute("aria-pressed", +b.dataset.a === MG.amt); b.disabled = +b.dataset.a > MG.chips; });
+  $("rlGo").disabled = MG.busy;
+}
+function rlSpin() {
+  if (!MG || MG.busy) return;
+  const bet = RL_BETS.find(b => b.id === MG.bet), amt = Math.min(MG.amt, MG.chips), n = RL_ORDER[Math.floor(Math.random() * RL_ORDER.length)];
+  MG.busy = true; MG.chips -= amt; rlUI(); $("rlRes").textContent = ""; buzz(10);
+  const a = 360 / RL_ORDER.length, target = -RL_ORDER.indexOf(n) * a + (Math.random() - .5) * a * .6;
+  MG.rot = MG.rot - ((MG.rot % 360) + 360) % 360 + 360 * 5 + ((target % 360) + 360) % 360;
+  const g = $("rlRot"); g.style.transition = "transform 3.2s cubic-bezier(.15,.7,.2,1)"; g.style.transform = `rotate(${MG.rot}deg)`;
+  MG.to = setTimeout(() => {
+    if (!MG) return;
+    const win = bet.ok(n) ? amt * bet.x : 0; MG.chips += win; MG.spin++;
+    const col = n === 0 ? "#1f8a4c" : RL_RED.has(n) ? "#c3202b" : "#16181a";
+    $("rlRes").innerHTML = `<b style="background:${col}">${n}</b><span>${win ? t(`あたり！ +${win}`, `Win! +${win}`) : t("はずれ", "Miss")}</span>`;
+    buzz(win ? 30 : 8); MG.busy = false; rlUI();
+    if (MG.spin >= RL_SPINS || MG.chips <= 0) MG.to = setTimeout(rlOver, 1100);
+  }, 3300);
+}
+function rlOver() {
+  const sc = MG.chips, best = S.g.best.roulette || 0, isBest = sc > best; if (isBest) { S.g.best.roulette = sc; save(); }
+  miniOver(sc > 0 ? t("おわり！", "Done!") : t("チップがなくなった", "Out of chips"), "🪙" + sc, isBest ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`),
+    sc >= 300 ? t("大当たり！ 今日はツイてるワン！", "Jackpot day!") : sc >= RL_START ? t("チップを増やせたね！", "You came out ahead!") : t("運も実力のうち。もう一回！", "Luck turns. Try again!"), rlStart, gameReward("roulette", gamePts.roulette(sc)));
+}
+
+// ================= Poker (five-card draw, Jacks or Better; play coins only) =================
+const PK_RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+const PK_HANDS = 10, PK_START = 100, PK_BET = 10;
+const PK_PAY = [["royal", "ロイヤルフラッシュ", "Royal flush", 250], ["sf", "ストレートフラッシュ", "Straight flush", 50], ["four", "フォーカード", "Four of a kind", 25], ["full", "フルハウス", "Full house", 9],
+  ["flush", "フラッシュ", "Flush", 6], ["straight", "ストレート", "Straight", 4], ["three", "スリーカード", "Three of a kind", 3], ["two", "ツーペア", "Two pair", 2], ["jacks", "ワンペア（J以上）", "Jacks or better", 1]];
+function pkEval(h) {   // h: [{r: 0..12, s: 0..3}] → id from PK_PAY or ""
+  const rs = h.map(c => c.r).sort((a, b) => a - b), cnt = {}; rs.forEach(r => cnt[r] = (cnt[r] || 0) + 1);
+  const groups = Object.values(cnt).sort((a, b) => b - a), flush = h.every(c => c.s === h[0].s);
+  const uniq = groups.length === 5, wheel = rs.join() === "0,1,2,3,12", straight = uniq && (rs[4] - rs[0] === 4 || wheel);
+  if (straight && flush) return rs[0] === 8 ? "royal" : "sf";
+  if (groups[0] === 4) return "four"; if (groups[0] === 3 && groups[1] === 2) return "full";
+  if (flush) return "flush"; if (straight) return "straight"; if (groups[0] === 3) return "three";
+  if (groups[0] === 2 && groups[1] === 2) return "two";
+  if (groups[0] === 2 && Object.keys(cnt).some(r => cnt[r] === 2 && +r >= 9)) return "jacks";
+  return "";
+}
+function pkCard(c, i) {
+  const [sym, col] = SUITS[c.s], r = PK_RANKS[c.r], face = "JQK".includes(r);
+  return `<button class="pc up" data-k="${i}" aria-label="card"><i></i><em class="${face ? "face" : ""}" style="color:${col}"><b>${r}<br>${sym}</b><span>${face ? r : sym}</span><b class="rb">${r}<br>${sym}</b></em><u>HOLD</u></button>`;
+}
+function openPoker() {
+  shell(t("ポーカー", "Poker"), `<p>${t("5枚のカードから残したいカードをタップして「交換」。役ができるとコインが増えます。10回勝負（本物のお金は使いません）。", "Tap the cards to keep, then Draw. Make a hand to win coins. Ten hands. (No real money.)")}</p><div class="rules"><div><span>🪙</span>${t(`コイン${PK_START}枚`, `${PK_START} coins`)}</div><div><span>🃏</span>${t("10回", "10 hands")}</div><div><span>👑</span>${t("最高250倍", "Up to ×250")}</div></div>`, pkStart);
+  $("game").style.background = "radial-gradient(circle at 50% 35%,#2f5f8a,#13263b 85%)"; $("game").classList.add("dark");
+}
+function pkStart() { MG = {coins: PK_START, hand: 0, cards: [], hold: [], phase: "deal"}; pkDeal(); }
+function pkDeal() {
+  const deck = []; for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) deck.push({r, s});
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  MG.deck = deck; MG.cards = deck.splice(0, 5); MG.hold = [false, false, false, false, false]; MG.phase = "hold"; MG.coins -= PK_BET; pkRender(""); buzz(8);
+}
+function pkRender(msg) {
+  $("mScore").textContent = "🪙" + MG.coins; $("mTime").textContent = `${Math.min(PK_HANDS, MG.hand + 1)}/${PK_HANDS}`;
+  const cur = pkEval(MG.cards);
+  $("mBody").innerHTML = `<div class="pk"><div class="pktab">${PK_PAY.map(p => `<div class="${MG.phase === "done" && p[0] === cur ? "on" : ""}"><span>${t(p[1], p[2])}</span><b>×${p[3]}</b></div>`).join("")}</div>
+    <div class="pkmsg">${msg || (MG.phase === "hold" ? t("残すカードをタップ", "Tap cards to hold") : "")}</div>
+    <div class="pkrow">${MG.cards.map(pkCard).join("")}</div>
+    <button class="btn main" id="pkGo">${MG.phase === "hold" ? t("交換", "Draw") : MG.hand + 1 >= PK_HANDS || MG.coins < PK_BET ? t("結果を見る", "See result") : t("次の勝負（🪙10）", "Next hand (🪙10)")}</button></div>`;
+  $("mBody").querySelectorAll("[data-k]").forEach(b => { const i = +b.dataset.k; b.classList.toggle("hold", MG.hold[i]);
+    b.onclick = () => { if (MG.phase !== "hold") return; MG.hold[i] = !MG.hold[i]; b.classList.toggle("hold", MG.hold[i]); buzz(5); }; });
+  $("pkGo").onclick = pkGo;
+}
+function pkGo() {
+  if (MG.phase === "hold") {
+    MG.cards = MG.cards.map((c, i) => MG.hold[i] ? c : MG.deck.shift()); MG.phase = "done";
+    const id = pkEval(MG.cards), p = PK_PAY.find(x => x[0] === id), win = p ? PK_BET * p[3] : 0; MG.coins += win;
+    pkRender(p ? `<b>${t(p[1], p[2])}！</b> +${win}` : t("役なし", "No hand")); buzz(win ? 30 : 8);
+    $("mBody").querySelectorAll(".pc").forEach((b, i) => { if (!MG.hold[i]) { b.classList.remove("up"); requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add("up"))); } });
+    return;
+  }
+  MG.hand++;
+  if (MG.hand >= PK_HANDS || MG.coins < PK_BET) return pkOver();
+  pkDeal();
+}
+function pkOver() {
+  const sc = MG.coins, best = S.g.best.poker || 0, isBest = sc > best; if (isBest) { S.g.best.poker = sc; save(); }
+  miniOver(t("おわり！", "Done!"), "🪙" + sc, isBest ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`),
+    sc >= 200 ? t("ポーカーフェイス、完璧だワン！", "Perfect poker face!") : sc >= PK_START ? t("コインを増やせたね！", "You came out ahead!") : t("次はいい手がくるはず！", "Better cards next time!"), pkStart, gameReward("poker", gamePts.poker(sc)));
+}
+
+// ================= Ortho sugoroku (an original board game: from the first aligner to the last day) =================
+const SG_SQ = {
+  start: ["🏁", "スタート", "Start", 0], goal: ["🎉", "矯正おわり！", "Treatment done!", 0],
+  brush: ["🪥", "歯みがきばっちり +20", "Great brushing +20", 20], wear: ["⏰", "22時間つけた +30", "Wore 22 h +30", 30], smile: ["📸", "笑顔の写真 +10", "Smile photo +10", 10],
+  rubber: ["🔗", "ゴムを全部替えた +15", "All elastics done +15", 15], snack: ["🍫", "つけたまま おやつ… −20", "Snacked with aligners in… −20", -20],
+  forgot: ["😴", "つけ忘れ… 2マスもどる", "Forgot them… back 2", 0, -2], visit: ["🏥", "通院日！ 3マスすすむ", "Check-up day! Forward 3", 0, 3],
+  gift: ["🎁", "ナカモンからプレゼント", "A present from Nakamon", 0], chewie: ["🟦", "チューイーをかんだ +10", "Used the chewie +10", 10], plain: ["🦷", "+5", "+5", 5],
+};
+const SG_BOARD = ["start", "plain", "brush", "smile", "snack", "plain", "wear", "gift", "forgot", "rubber", "plain", "visit", "chewie", "snack", "brush", "plain", "gift", "wear", "forgot", "smile",
+  "plain", "rubber", "visit", "snack", "chewie", "plain", "gift", "wear", "forgot", "brush", "goal"];
+function openSugoroku() {
+  shell(t("きょうせいすごろく", "Ortho Sugoroku"), `<p>${t("サイコロをふって、矯正スタートからゴール（矯正おわり！）をめざします。いい習慣のマスでコインが増えます。早くゴールするほどボーナスが大きくなります。", "Roll the die and travel from the first aligner to the last day. Good habits earn coins; reach the goal sooner for a bigger bonus.")}</p><div class="rules"><div><span>🎲</span>${t("サイコロ", "Die")}</div><div><span>🪙</span>${t("コインを集める", "Collect coins")}</div><div><span>🎉</span>${t("ゴールでボーナス", "Goal bonus")}</div></div>`, sgStart);
+  $("game").style.background = "linear-gradient(#ffe9b8,#fff6e0 60%,#e6f5ec)"; $("game").classList.remove("dark"); $("game").classList.add("light");
+}
+const SG_COLS = 5;
+function sgCell(i) { const row = Math.floor(i / SG_COLS), c = i % SG_COLS; return {row, col: row % 2 ? SG_COLS - 1 - c : c}; }
+function sgStart() {
+  MG = {pos: 0, coins: 0, turns: 0, busy: false};
+  const rows = Math.ceil(SG_BOARD.length / SG_COLS);
+  $("mBody").innerHTML = `<div class="sg"><div class="sgb" id="sgB" style="grid-template-columns:repeat(${SG_COLS},1fr);grid-template-rows:repeat(${rows},1fr)">${SG_BOARD.map((k, i) => {
+    const {row, col} = sgCell(i), q = SG_SQ[k];
+    return `<div class="sq ${k}" style="grid-row:${row + 1};grid-column:${col + 1}"><span>${q[0]}</span><small>${i === 0 ? t("スタート", "Start") : i === SG_BOARD.length - 1 ? t("ゴール", "Goal") : i}</small></div>`;
+  }).join("")}<img class="sgme" id="sgMe" src="../nakamon.png" alt=""></div>
+  <div class="sgmsg" id="sgMsg">${t("サイコロをふってね", "Roll the die")}</div><button class="btn main" id="sgGo"><span class="die" id="sgDie">🎲</span> ${t("サイコロをふる", "Roll")}</button></div>`;
+  $("sgGo").onclick = sgRoll; sgPlace(); sgHud();
+}
+function sgHud() { $("mScore").textContent = "🪙" + MG.coins; $("mTime").textContent = t(`${MG.turns}ターン`, `Turn ${MG.turns}`); }
+function sgPlace() {
+  const {row, col} = sgCell(MG.pos), rows = Math.ceil(SG_BOARD.length / SG_COLS), me = $("sgMe");
+  me.style.left = `calc(${(col + .5) / SG_COLS * 100}% - 17px)`; me.style.top = `calc(${(row + .5) / rows * 100}% - 26px)`;
+}
+function sgRoll() {
+  if (!MG || MG.busy) return; MG.busy = true; $("sgGo").disabled = true; MG.turns++; sgHud();
+  const n = 1 + Math.floor(Math.random() * 6), faces = "⚀⚁⚂⚃⚄⚅"; let k = 0;
+  const shake = setInterval(() => { $("sgDie").textContent = faces[Math.floor(Math.random() * 6)]; }, 70);
+  MG.to = setTimeout(() => { clearInterval(shake); if (!MG) return; $("sgDie").textContent = faces[n - 1]; $("sgMsg").textContent = t(`${n} が出た！`, `You rolled ${n}!`); sgWalk(n, () => sgLand()); }, 600);
+}
+function sgWalk(steps, done) {
+  const dir = Math.sign(steps); let left = Math.abs(steps);
+  const step = () => { if (!MG) return; if (!left || (dir > 0 && MG.pos >= SG_BOARD.length - 1) || (dir < 0 && MG.pos <= 0)) return done();
+    MG.pos += dir; left--; sgPlace(); buzz(4); MG.to = setTimeout(step, 220); };
+  step();
+}
+function sgLand() {
+  const k = SG_BOARD[MG.pos], q = SG_SQ[k];
+  if (k === "goal") { const bonus = Math.max(20, 160 - MG.turns * 10); MG.coins += bonus; sgHud(); $("sgMsg").textContent = t(`ゴール！ ボーナス +${bonus}`, `Goal! Bonus +${bonus}`); MG.to = setTimeout(sgOver, 1200); return; }
+  let coins = q[3], text = t(q[1], q[2]);
+  if (k === "gift") { coins = [10, 20, 30, 50][Math.floor(Math.random() * 4)]; text += ` +${coins}`; }
+  MG.coins = Math.max(0, MG.coins + coins); sgHud(); $("sgMsg").textContent = text; buzz(coins > 0 ? 15 : 8);
+  if (q[4]) { MG.to = setTimeout(() => sgWalk(q[4], () => { const k2 = SG_BOARD[MG.pos]; if (k2 === "goal") return sgLand(); sgDone(); }), 700); return; }
+  sgDone();
+}
+function sgDone() { MG.busy = false; $("sgGo").disabled = false; }
+function sgOver() {
+  const sc = MG.coins, best = S.g.best.sugoroku || 0, isBest = sc > best; if (isBest) { S.g.best.sugoroku = sc; save(); }
+  miniOver(t("矯正おわり！", "Treatment done!"), "🪙" + sc, (isBest ? t("🎉 ハイスコア更新！ ", "🎉 New best! ") : t(`ハイスコア ${best}・`, `Best ${best} · `)) + t(`${MG.turns}ターン`, `${MG.turns} turns`),
+    sc >= 250 ? t("最高の矯正生活だったワン！", "A perfect treatment journey!") : sc >= 150 ? t("いい習慣、ばっちり！", "Great habits!") : t("きれいな歯並び、おめでとう！", "Congratulations on your new smile!"), sgStart, gameReward("sugoroku", gamePts.sugoroku(sc)));
+}
 
 // ================= smile photos (IndexedDB, on this phone only) =================
 let PH = [], photosReady = false;
