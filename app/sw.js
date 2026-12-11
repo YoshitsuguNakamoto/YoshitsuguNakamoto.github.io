@@ -1,5 +1,5 @@
 // Offline support: keep the app files in a cache; use the network first (skipping the browser cache) so updates arrive.
-const CACHE = "ortho-notebook-v12";
+const CACHE = "ortho-notebook-v13";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png", "../nakamon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

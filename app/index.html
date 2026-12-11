@@ -323,6 +323,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
+const APP_VER = "13";   // keep in step with the cache name in sw.js
 const KEY = "ortho-notebook";
 const BLANK = () => ({setup: false, type: "aligner",
   al: {num: null, total: null, start: "", days: null, goal: null},
@@ -742,7 +743,8 @@ function viewSet(v) {
   <div class="glh">${t("このアプリについて", "About")}</div>
   <div class="gl"><div class="gi" style="display:block;padding:14px 16px"><p class="small">${t("治療の内容は、通っている医院の指示を優先してください。このアプリは記録用で、診断や治療の判断はしません。", "Always follow your own clinic's instructions. This app is a log: it does not diagnose or give treatment advice.")}</p>
     <p class="small muted" style="margin-top:8px">${t("制作：矯正歯科医 中本 美嗣", "Made by orthodontist Yoshitsugu Nakamoto, PhD")} · <a class="link" href="../">${t("プロフィール", "Profile")}</a> · <a class="link" href="https://www.instagram.com/yoshitsugu_nakamoto_phd_ortho/">Instagram</a></p></div></div>
-  <div class="gl" style="margin-top:22px"><button class="gi danger" id="reset">${t("すべての記録を消す", "Erase all data")}</button></div>`;
+  <div class="gl" style="margin-top:22px"><button class="gi danger" id="reset">${t("すべての記録を消す", "Erase all data")}</button></div>
+  <p class="glf" style="text-align:center">${t("バージョン", "Version")} ${APP_VER}</p>`;
   v.querySelectorAll("[data-type]").forEach(b => b.onclick = () => { S.type = b.dataset.type; save(); viewSet(v); });
   v.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
   bindAl(v, () => viewSet(v));
@@ -880,7 +882,7 @@ function gamePanel(kind) {
     const sc = G.score, isBest = sc > best; if (isBest) { S.g.best.catch = sc; save(); }
     const msg = sc >= 40 ? t("すごすぎ！ はみがきマスターだワン！", "Incredible! A true brushing master!") : sc >= 20 ? t("やるね！ 歯もよろこんでるよ", "Nice! Your teeth are happy!") : t("おしい！ もう一回いってみよう", "So close! Try again!");
     P.innerHTML = `<div class="box"><img src="../nakamon.png" alt=""><h2>${G.lives <= 0 ? t("ゲームオーバー", "Game over") : t("タイムアップ！", "Time's up!")}</h2>
-      <div class="big">${sc}</div><p>${isBest ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)}</p>${G.lives > 0 ? gameReward("catch") : ""}<p style="color:var(--ink);font-weight:600;margin:10px 0 18px">${msg}</p>
+      <div class="big">${sc}</div><p>${isBest ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)}</p>${gameReward("catch", G.lives > 0 ? PT_GAME.catch : PT_PLAYED)}<p style="color:var(--ink);font-weight:600;margin:10px 0 18px">${msg}</p>
       <button class="btn main" id="gGo">${t("もう一回", "Play again")}</button><button class="btn soft" id="gBack">${t("もどる", "Back")}</button></div>`;
     $("gBack").onclick = closeGame;
   }
@@ -967,10 +969,10 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && G &
 // Points: +10 for each past day the app was opened and the aligners were worn 20 h or more; +5 for each past day all elastics were changed;
 // plus points for clearing a mini game (added at once, up to GAME_CAP a day).
 const PT_DAY = 10, PT_EL = 5, WEAR_H = 20, GAME_CAP = 20;
-const PT_GAME = {catch: 5, germ: 5, darts: 5, pool: 10, memory: 10};
-function gameReward(id) {   // call once when a game is cleared; returns a line for the result panel
+const PT_GAME = {catch: 5, germ: 5, darts: 5, pool: 10, memory: 10}, PT_PLAYED = 3;   // PT_PLAYED: Brush Catch / Plaque Buster ended early (game over)
+function gameReward(id, pts = PT_GAME[id]) {   // call once when a round ends; returns a line for the result panel
   const d = ymd(new Date()); if (!S.g.gpDay || S.g.gpDay.d !== d) S.g.gpDay = {d, n: 0};
-  const add = Math.min(PT_GAME[id] || 0, GAME_CAP - S.g.gpDay.n);
+  const add = Math.min(pts || 0, GAME_CAP - S.g.gpDay.n);
   if (add <= 0) return `<div class="gpt done">${t(`今日のゲームポイントは上限（🦴${GAME_CAP}）に達しました`, `Today's game points are maxed out (🦴${GAME_CAP})`)}</div>`;
   S.g.gpDay.n += add; S.g.gp = (S.g.gp || 0) + add; S.g.ptsSeen += add; save(); buzz(25);
   return `<div class="gpt">🦴 +${add}pt</div>`;
@@ -1032,8 +1034,8 @@ function viewNaka(v) {
   let h = `<section class="card room">${dressed(150)}
     <div class="pts num">🦴 ${bal}<small>pt</small></div>
     ${nextCost ? `<div style="max-width:240px;margin:8px auto 0"><div class="meter"><i style="width:${Math.min(100, bal / nextCost * 100)}%"></i></div><div class="small muted">${t(`次のごほうびまで あと 🦴${nextCost - bal}`, `🦴${nextCost - bal} to the next reward`)}</div></div>` : ""}
-    <p class="earn">${usesAligner() ? t(`ためかた<br>20時間以上つけた日 +${PT_DAY}／ゴムを全部替えた日 +${PT_EL}<br>（その日が終わると、次の日にたまります）<br>ミニゲームをクリア +5〜10（1日 🦴${GAME_CAP} まで・すぐたまります）`, `Earn: 20 h+ wear day +${PT_DAY} · all elastics done +${PT_EL}<br>(added the day after)<br>Clear a mini game +5–10 (up to 🦴${GAME_CAP} a day, added at once)`)
-      : t(`ためかた<br>ゴムを全部替えた日 +${PT_EL}（その日が終わると、次の日にたまります）<br>ミニゲームをクリア +5〜10（1日 🦴${GAME_CAP} まで・すぐたまります）`, `Earn: all elastics done +${PT_EL} (added the day after)<br>Clear a mini game +5–10 (up to 🦴${GAME_CAP} a day, added at once)`)}</p></section>
+    <p class="earn">${usesAligner() ? t(`ためかた<br>20時間以上つけた日 +${PT_DAY}／ゴムを全部替えた日 +${PT_EL}<br>（その日が終わると、次の日にたまります）<br>ミニゲームを最後まで遊ぶ +3〜10（1日 🦴${GAME_CAP} まで・すぐたまります）`, `Earn: 20 h+ wear day +${PT_DAY} · all elastics done +${PT_EL}<br>(added the day after)<br>Finish a mini game +3–10 (up to 🦴${GAME_CAP} a day, added at once)`)
+      : t(`ためかた<br>ゴムを全部替えた日 +${PT_EL}（その日が終わると、次の日にたまります）<br>ミニゲームを最後まで遊ぶ +3〜10（1日 🦴${GAME_CAP} まで・すぐたまります）`, `Earn: all elastics done +${PT_EL} (added the day after)<br>Finish a mini game +3–10 (up to 🦴${GAME_CAP} a day, added at once)`)}</p></section>
     <div class="seg" style="margin:4px 0 6px"><button data-sub="games" aria-pressed="${nakaSub === "games"}">${t("ミニゲーム", "Games")}</button><button data-sub="col" aria-pressed="${nakaSub === "col"}">${t("コレクション", "Collection")}</button></div>`;
   if (nakaSub === "games") {
     h += `<div style="margin-top:12px">` + GAMES.map(g => {
@@ -1409,7 +1411,7 @@ function germOver() {
   const sc = MG.score, best = S.g.best.germ; if (sc > best) { S.g.best.germ = sc; save(); }
   const cav = MG.teeth.filter(tt => tt.cav).length;
   miniOver(MG.lives <= 0 ? t("むし歯が3本…", "Three cavities…") : t("タイムアップ！", "Time's up!"), sc, (sc > best ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)) + t(`・むし歯 ${cav}本`, ` · ${cav} cavities`),
-    !cav && sc >= 30 ? t("むし歯ゼロ！ 完璧なブラッシング", "No cavities. Perfect brushing!") : sc >= 30 ? t("プラーク、ほぼ全滅！", "Plaque nearly wiped out!") : sc >= 15 ? t("いい調子。早めに落とすのがコツ", "Good. The trick is to get it early.") : t("もう一回チャレンジしよう", "Let's try again!"), germStart, MG.lives > 0 ? gameReward("germ") : "");
+    !cav && sc >= 30 ? t("むし歯ゼロ！ 完璧なブラッシング", "No cavities. Perfect brushing!") : sc >= 30 ? t("プラーク、ほぼ全滅！", "Plaque nearly wiped out!") : sc >= 15 ? t("いい調子。早めに落とすのがコツ", "Good. The trick is to get it early.") : t("もう一回チャレンジしよう", "Let's try again!"), germStart, gameReward("germ", MG.lives > 0 ? PT_GAME.germ : PT_PLAYED));
 }
 function drawTooth(c, tt) {
   const w = tt.w, d = tt.d, j = tt.j;
@@ -1859,7 +1861,18 @@ loadPhotos().then(() => { if ($("ob").hidden && (tab === "home" || tab === "hist
 setInterval(tick, 1000);
 countStart();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && $("ob").hidden) render(); });
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+// Updates: an app opened from the Home Screen can stay alive in the background for days and keep running old code.
+// Each time it comes back, ask for a new sw.js; when a new version takes over, reload once nothing is in progress.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  const hadCtrl = !!navigator.serviceWorker.controller; let fresh = false;
+  const idle = () => $("game").hidden && $("cam").hidden && $("ob").hidden;
+  const tryReload = () => { if (fresh && !document.hidden && idle()) location.reload(); };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtrl) { fresh = true; tryReload(); } });
+  navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { reg.update().catch(() => {}); tryReload(); } });
+  }).catch(() => {});
+  setInterval(tryReload, 2000);
+}
 </script>
 </body>
 </html>
