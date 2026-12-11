@@ -308,6 +308,7 @@ svg.teeth{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vov{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 60px) 0 calc(env(safe-area-inset-bottom) + 16px)}.vov video{width:100%;max-height:100%;display:block;background:#000}.vov .gclose{top:calc(env(safe-area-inset-top) + 12px)}
 @media (orientation:landscape){.vov{padding:0}.vov video{position:absolute;top:0;bottom:0;left:env(safe-area-inset-left);right:env(safe-area-inset-right);width:auto;height:100%;max-height:none;margin:auto;object-fit:contain}.vov .gclose{top:12px;right:calc(env(safe-area-inset-right) + 12px);background:rgba(255,255,255,.6)}}
+.vbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:10px 16px;border-radius:14px;background:var(--main-2);color:var(--main);font-weight:800;font-size:15px;white-space:nowrap}.vbtn svg{width:22px;height:22px;flex:none}.vbtn small{font-weight:600;font-size:12px;opacity:.75}.vbtn.top{margin:0 0 14px;box-shadow:var(--shadow)}
 .vthumb{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;padding:0;background:#000}.vthumb img{width:100%;height:100%;object-fit:cover;display:block}.vthumb span{position:absolute;right:12px;bottom:12px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.92);color:#16201c;display:grid;place-items:center;font-size:22px;padding-left:4px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .cam{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 16px)}
 .cam .view{position:relative;width:100%;aspect-ratio:1;overflow:hidden;margin:auto 0;background:#111}
@@ -354,7 +355,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
-const APP_VER = "18";   // keep in step with the cache name in sw.js
+const APP_VER = "19";   // keep in step with the cache name in sw.js
 const KEY = "ortho-notebook";
 const BLANK = () => ({setup: false, type: "aligner",
   al: {num: null, total: null, start: "", days: null, goal: null},
@@ -528,7 +529,7 @@ function bindMascot() {
 // ================= HOME =================
 const RING_R = 94, RING_C = 2 * Math.PI * RING_R;
 function viewHome(v) {
-  const now = new Date(), key = ymd(now), h = [mascot(), installCard()];
+  const now = new Date(), key = ymd(now), h = [mascot(), usesAligner() ? `<button class="vbtn top" data-guide>${ico("play")}${t("マウスピースの使い方 動画はこちら", "Watch: how to use your aligners")}</button>` : "", installCard()];
   if (usesAligner() && S.al.num) {
     const nc = nextChange();
     if (nc && !finished() && daysBetween(now, nc) <= 0) {
@@ -570,7 +571,6 @@ function viewHome(v) {
       <p class="small muted" style="margin-top:12px">${t("新しいゴムに替えたらタップ", "Tap each time you put in fresh ones")}</p></section>`);
   } else if (S.el.on) h.push(`<section class="card"><h3>${ico("band")}${t("今日のゴム", "Elastics today")}</h3><p class="small muted" style="margin-bottom:12px">${t("1日に替える回数を入れると、チェック欄が出ます。", "Set how many times a day you change them to get checkboxes.")}</p><button class="btn soft sm" data-go="band">${t("設定する", "Set up")}</button></section>`);
   h.push(smileCard());
-  if (usesAligner()) h.push(guideCard());
   if (S.visit.date) {
     const vd = parse(S.visit.date), left = daysBetween(now, vd);
     if (left >= 0) h.push(`<section class="card"><h3>${ico("pin")}${t("次の通院", "Next visit")}</h3><div class="row"><div class="grow"><b style="font-size:20px">${mdw(vd)}</b>${S.visit.time ? `<span class="num muted"> ${S.visit.time}</span>` : ""}${S.visit.note ? `<div class="small muted" style="margin-top:4px;white-space:pre-line">${esc(S.visit.note)}</div>` : ""}</div><span class="chip ${left <= 1 ? "out" : ""}">${left ? t(`あと${left}日`, `in ${plural(left, "day")}`) : t("今日", "Today")}</span></div></section>`);
@@ -850,7 +850,7 @@ function renderOb() {
       <div>${ico("band")}<p><b>${t("ゴムの掛け方とチェック", "Elastics")}</b><span>${t("掛け方を図で残して、毎日チェック", "Save the pattern, tick them off daily")}</span></p></div>
       <div>${ico("lock")}<p><b>${t("データはスマホの中だけ", "Private by design")}</b><span>${t("登録なし。記録はどこにも送りません", "No sign-up. Your log never leaves your phone")}</span></p></div>
     </div>
-    <div class="foot"><button class="btn main" data-next>${t("はじめる", "Get started")}</button></div>`;
+    <div class="foot"><button class="btn main" data-next>${t("はじめる", "Get started")}</button><button class="vbtn" data-guide>${ico("play")}${t("マウスピースの使い方 動画はこちら", "Watch: how to use your aligners")}</button></div>`;
   if (ob === 1) h = `${dots}<h2>${t("どの矯正をしていますか？", "What are you wearing?")}</h2><p class="lead">${t("あとで設定から変えられます。", "You can change this later in Settings.")}</p>
     <button class="opt" data-type="aligner" aria-pressed="${al}">${ico("tray")}<p><b>${t("マウスピース（アライナー）", "Clear aligners")}</b><span>${t("透明なマウスピースを替えていく矯正", "Clear trays you switch over time")}</span></p></button>
     <button class="opt" data-type="none" aria-pressed="${!al}">${ico("wire")}<p><b>${t("ワイヤー矯正", "Braces")}</b><span>${t("表側・裏側の装置", "Fixed brackets and wires")}</span></p></button>
@@ -867,6 +867,7 @@ function renderOb() {
   el.querySelectorAll("[data-type]").forEach(b => b.onclick = () => { S.type = b.dataset.type; save(); renderOb(); });
   el.querySelectorAll("[data-el]").forEach(b => b.onclick = () => { S.el.on = b.dataset.el === "1"; save(); renderOb(); });
   el.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  el.querySelectorAll("[data-guide]").forEach(b => b.onclick = openGuide);
   bindAl(el);
   if (ob === 2 && !S.al.start) { S.al.start = ymd(new Date()); save(); el.querySelector('[data-al="start"]').value = S.al.start; }
   if ($("obDone")) $("obDone").onclick = () => {
@@ -1771,10 +1772,6 @@ function squareFrom(src, sw, sh, mirror, zoom = 1) {   // centre square (zoomed 
 // ---- home card
 // ================= aligner how-to video (the same video as on the profile page) =================
 const guideVid = () => lang === "en" ? {src: "../video/aligner-guide-en.mp4", poster: "../video/aligner-guide-en-poster.jpg"} : {src: "../video/aligner-guide.mp4", poster: "../video/aligner-guide-poster.jpg"};
-function guideCard() {
-  return `<section class="card"><h3>${ico("play")}${t("マウスピースの使い方", "How to use your aligners")}</h3><button class="vthumb" data-guide aria-label="${t("動画を再生", "Play video")}"><img src="${guideVid().poster}" alt="" loading="lazy"><span>▶</span></button>
-    <p class="small muted" style="margin-top:10px">${t("はめ方・外し方・チューイー・つける時間・お手入れ（約90秒・音が出ます）", "Putting in, taking out, chewies, wear time and care (about 90 s, with sound)")}</p></section>`;
-}
 function openGuide() {
   const g = guideVid(), o = $("vov"); o.hidden = false;
   o.innerHTML = `<button class="gclose" id="vClose" aria-label="${t("閉じる", "Close")}">×</button><video controls playsinline autoplay preload="auto" poster="${g.poster}" src="${g.src}"></video>`;
@@ -2105,8 +2102,14 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   const idle = () => $("game").hidden && $("cam").hidden && $("ob").hidden && $("vov").hidden;
   const tryReload = () => { if (fresh && !document.hidden && idle()) location.reload(); };
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtrl) { fresh = true; tryReload(); } });
+  // Also read the published version straight from sw.js (iPhone can put off reg.update()); reload once per new version.
+  const checkVer = () => fetch("sw.js?v=" + Date.now(), {cache: "no-store"}).then(r => r.text()).then(tx => {
+    const m = tx.match(/ortho-notebook-v(\d+)/), live = m && +m[1];
+    if (live > +APP_VER && sessionStorage.getItem("ortho-reloaded-for") !== String(live)) { sessionStorage.setItem("ortho-reloaded-for", String(live)); fresh = true; tryReload(); }
+  }).catch(() => {});
+  checkVer();
   navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) { reg.update().catch(() => {}); tryReload(); } });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { reg.update().catch(() => {}); checkVer(); tryReload(); } });
   }).catch(() => {});
   setInterval(tryReload, 2000);
 }
