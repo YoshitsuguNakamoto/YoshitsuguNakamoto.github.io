@@ -350,7 +350,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
-const APP_VER = "16";   // keep in step with the cache name in sw.js
+const APP_VER = "17";   // keep in step with the cache name in sw.js
 const KEY = "ortho-notebook";
 const BLANK = () => ({setup: false, type: "aligner",
   al: {num: null, total: null, start: "", days: null, goal: null},
@@ -994,22 +994,17 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && G &
 
 // ================= rewards: points, outfits, badges =================
 // Points: +100 for each past day the app was opened and the aligners were worn 20 h or more; +50 for each past day all elastics were changed;
-// plus the points scored in a mini game (added at once, up to GAME_CAP a day). See gamePts for how each game's score becomes points.
-const PT_DAY = 100, PT_EL = 50, WEAR_H = 20, GAME_CAP = 500;
+// plus the whole score of every mini game, added at once with no daily limit. See gamePts for the two games where fewer is better.
+const PT_DAY = 100, PT_EL = 50, WEAR_H = 20;
 const gamePts = {
-  catch: sc => sc, germ: sc => sc,                      // the score as it is
-  darts: sc => Math.round(sc / 10),                     // count-up scores run to about 1000
-  pool: shots => Math.max(10, 100 - shots * 3),         // fewer shots, more points
-  memory: moves => Math.max(10, 100 - moves * 3),       // fewer moves, more points
-  roulette: chips => Math.max(10, Math.round(chips / 2)), poker: coins => Math.max(10, Math.round(coins / 2)),   // play chips and coins start at 100
-  sugoroku: coins => Math.max(10, coins),
+  catch: sc => sc, germ: sc => sc, darts: sc => sc,    // the score as it is
+  roulette: chips => chips, poker: coins => coins, sugoroku: coins => coins,
+  pool: shots => Math.max(10, 100 - shots * 3),         // the score is a shot count: fewer shots, more points
+  memory: moves => Math.max(10, 100 - moves * 3),       // the score is a move count: fewer moves, more points
 };
 function gameReward(id, pts) {   // call once when a round ends; returns a line for the result panel
   if (!(pts > 0)) return "";
-  const d = ymd(new Date()); if (!S.g.gpDay || S.g.gpDay.d !== d) S.g.gpDay = {d, n: 0};
-  const add = Math.min(pts || 0, GAME_CAP - S.g.gpDay.n);
-  if (add <= 0) return `<div class="gpt done">${t(`今日のゲームポイントは上限（🦴${GAME_CAP}）に達しました`, `Today's game points are maxed out (🦴${GAME_CAP})`)}</div>`;
-  S.g.gpDay.n += add; S.g.gp = (S.g.gp || 0) + add; S.g.ptsSeen += add; save(); buzz(25);
+  const add = Math.round(pts); S.g.gp = (S.g.gp || 0) + add; S.g.ptsSeen += add; save(); buzz(25);
   return `<div class="gpt">🦴 +${add}pt</div>`;
 }
 const GAMES = [
@@ -1072,7 +1067,7 @@ function viewNaka(v) {
   let h = `<section class="card room">${dressed(150)}
     <div class="pts num">🦴 ${bal}<small>pt</small></div>
     ${nextCost ? `<div style="max-width:240px;margin:8px auto 0"><div class="meter"><i style="width:${Math.min(100, bal / nextCost * 100)}%"></i></div><div class="small muted">${t(`次のごほうびまで あと 🦴${nextCost - bal}`, `🦴${nextCost - bal} to the next reward`)}</div></div>` : ""}
-    <p class="earn">${t("ためかた", "How to earn")}<br>${usesAligner() ? t(`20時間以上つけた日 +${PT_DAY}／`, `20 h+ wear day +${PT_DAY} · `) : ""}${t(`ゴムを全部替えた日 +${PT_EL}<br>（その日が終わると、次の日にたまります）`, `all elastics done +${PT_EL}<br>(added the day after)`)}<br>${t(`ミニゲームのスコアがそのままポイントに（ダーツは1/10、ルーレット・ポーカーは残ったチップの半分、ビリヤード・神経衰弱は少ない打数・手数ほど多く）。1日 🦴${GAME_CAP} まで・すぐたまります<br>ゲームでためたポイントでも、次のゲームを解放できます`, `Mini-game scores become points (Darts ÷10; Roulette and Poker: half your chips left; Billiards and Concentration: fewer shots or moves, more points). Up to 🦴${GAME_CAP} a day, added at once.<br>Points from games can unlock the next game too`)}</p></section>
+    <p class="earn">${t("ためかた", "How to earn")}<br>${usesAligner() ? t(`20時間以上つけた日 +${PT_DAY}／`, `20 h+ wear day +${PT_DAY} · `) : ""}${t(`ゴムを全部替えた日 +${PT_EL}<br>（その日が終わると、次の日にたまります）`, `all elastics done +${PT_EL}<br>(added the day after)`)}<br>${t(`ミニゲームのスコアが全部そのままポイントに（ビリヤード・神経衰弱は、少ない打数・手数ほど多く）<br>ゲームでためたポイントでも、次のゲームを解放できます`, `Every mini-game score is added in full (Billiards and Concentration: fewer shots or moves, more points).<br>Points from games can unlock the next game too`)}</p></section>
     <div class="seg" style="margin:4px 0 6px"><button data-sub="games" aria-pressed="${nakaSub === "games"}">${t("ミニゲーム", "Games")}</button><button data-sub="col" aria-pressed="${nakaSub === "col"}">${t("コレクション", "Collection")}</button></div>`;
   if (nakaSub === "games") {
     h += `<div style="margin-top:12px">` + GAMES.map(g => {
@@ -1336,7 +1331,7 @@ function poolSettle() {
 }
 function poolOver() {
   const sc = MG.shots, best = S.g.best.pool || 0, isBest = !best || sc < best; if (isBest) { S.g.best.pool = sc; save(); }
-  miniOver(t("クリア！", "Cleared!"), t(`${sc}打`, `${sc} shots`), isBest ? t("🎉 ベスト更新！", "🎉 New best!") : t(`ベスト ${best}打`, `Best ${best} shots`),
+  miniOver(t("クリア！", "Cleared!"), gamePts.pool(sc), t(`${sc}打でクリア・`, `${sc} shots · `) + (isBest ? t("🎉 ベスト更新！", "🎉 New best!") : t(`ベスト ${best}打`, `Best ${best} shots`)),
     sc <= 12 ? t("プロのハスラー並み！", "Pro hustler level!") : sc <= 20 ? t("いいキューさばき！", "Nice cue work!") : t("次はもっと少ない打数で", "Try for fewer shots next time"), poolStart, gameReward("pool", gamePts.pool(sc)));
 }
 function drawBall(c, x, y, r, n) {
@@ -1534,7 +1529,7 @@ function memOver() {
   const mv = MG.moves, sec = Math.round((Date.now() - MG.t0) / 1000), best = S.g.best.cards || 0;
   const isBest = !best || mv < best; if (isBest) { S.g.best.cards = mv; save(); }
   $("mTime").textContent = sec + t("秒", "s");
-  miniOver(t("クリア！", "Cleared!"), t(`${mv}手`, `${mv} moves`), (isBest ? t("🎉 ベスト更新！ ", "🎉 New best! ") : t(`ベスト ${best}手・`, `Best ${best} · `)) + t(`${sec}秒`, `${sec} s`),
+  miniOver(t("クリア！", "Cleared!"), gamePts.memory(mv), t(`${mv}手でクリア・`, `${mv} moves · `) + (isBest ? t("🎉 ベスト更新！ ", "🎉 New best! ") : t(`ベスト ${best}手・`, `Best ${best} · `)) + t(`${sec}秒`, `${sec} s`),
     mv <= 15 ? t("記憶力、すごすぎる…！", "Incredible memory!") : mv <= 22 ? t("いい集中力！", "Great focus!") : t("クリアおめでとう！", "You cleared it!"), memStart, gameReward("memory", gamePts.memory(mv)));
 }
 
@@ -1583,7 +1578,7 @@ function rlUI() {
   $("rlGo").disabled = MG.busy;
 }
 function rlSpin() {
-  if (!MG || MG.busy) return;
+  if (!MG || MG.busy || MG.spin >= RL_SPINS || MG.chips <= 0) return;   // no extra spin while the result panel is on its way
   const bet = RL_BETS.find(b => b.id === MG.bet), amt = Math.min(MG.amt, MG.chips), n = RL_ORDER[Math.floor(Math.random() * RL_ORDER.length)];
   MG.busy = true; MG.chips -= amt; rlUI(); $("rlRes").textContent = ""; buzz(10);
   const a = 360 / RL_ORDER.length, target = -RL_ORDER.indexOf(n) * a + (Math.random() - .5) * a * .6;
@@ -1594,8 +1589,8 @@ function rlSpin() {
     const win = bet.ok(n) ? amt * bet.x : 0; MG.chips += win; MG.spin++;
     const col = n === 0 ? "#1f8a4c" : RL_RED.has(n) ? "#c3202b" : "#16181a";
     $("rlRes").innerHTML = `<b style="background:${col}">${n}</b><span>${win ? t(`あたり！ +${win}`, `Win! +${win}`) : t("はずれ", "Miss")}</span>`;
-    buzz(win ? 30 : 8); MG.busy = false; rlUI();
-    if (MG.spin >= RL_SPINS || MG.chips <= 0) MG.to = setTimeout(rlOver, 1100);
+    buzz(win ? 30 : 8); const end = MG.spin >= RL_SPINS || MG.chips <= 0; MG.busy = end; rlUI();
+    if (end) MG.to = setTimeout(rlOver, 1100);
   }, 3300);
 }
 function rlOver() {
