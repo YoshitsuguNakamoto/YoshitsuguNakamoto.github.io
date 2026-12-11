@@ -306,6 +306,9 @@ svg.teeth{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 .pgrid img{width:100%;height:100%;object-fit:cover;display:block}
 .pgrid span{position:absolute;left:6px;bottom:6px;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;font-family:var(--num)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vov{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 60px) 0 calc(env(safe-area-inset-bottom) + 16px)}.vov video{width:100%;max-height:100%;display:block;background:#000}.vov .gclose{top:calc(env(safe-area-inset-top) + 12px)}
+@media (orientation:landscape){.vov{padding:0}.vov video{position:absolute;top:0;bottom:0;left:env(safe-area-inset-left);right:env(safe-area-inset-right);width:auto;height:100%;max-height:none;margin:auto;object-fit:contain}.vov .gclose{top:12px;right:calc(env(safe-area-inset-right) + 12px);background:rgba(255,255,255,.6)}}
+.vthumb{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;padding:0;background:#000}.vthumb img{width:100%;height:100%;object-fit:cover;display:block}.vthumb span{position:absolute;right:12px;bottom:12px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.92);color:#16201c;display:grid;place-items:center;font-size:22px;padding-left:4px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .cam{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 16px)}
 .cam .view{position:relative;width:100%;aspect-ratio:1;overflow:hidden;margin:auto 0;background:#111}
 .cam video,.cam .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -339,6 +342,7 @@ svg.teeth{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 <div class="ob" id="ob" hidden><div class="in" id="obIn"></div></div>
 <div class="game" id="game" hidden></div>
 <div class="cam" id="cam" hidden></div>
+<div class="vov" id="vov" hidden></div>
 <div class="qrov" id="qrov" hidden role="dialog" aria-modal="true" aria-labelledby="qrT"></div>
 <div class="viewer" id="viewer" hidden></div>
 <input type="file" id="photoFile" accept="image/*" hidden>
@@ -350,7 +354,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
-const APP_VER = "17";   // keep in step with the cache name in sw.js
+const APP_VER = "18";   // keep in step with the cache name in sw.js
 const KEY = "ortho-notebook";
 const BLANK = () => ({setup: false, type: "aligner",
   al: {num: null, total: null, start: "", days: null, goal: null},
@@ -438,6 +442,7 @@ const I = {
   swap: '<path d="m9 7-5 5 5 5M15 7l5 5-5 5"/>',
   flip: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
   qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2"/>',
+  play: '<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8v6.4l5-3.2z"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
 };
 const ico = (k, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[k]}</svg>`;
@@ -565,6 +570,7 @@ function viewHome(v) {
       <p class="small muted" style="margin-top:12px">${t("新しいゴムに替えたらタップ", "Tap each time you put in fresh ones")}</p></section>`);
   } else if (S.el.on) h.push(`<section class="card"><h3>${ico("band")}${t("今日のゴム", "Elastics today")}</h3><p class="small muted" style="margin-bottom:12px">${t("1日に替える回数を入れると、チェック欄が出ます。", "Set how many times a day you change them to get checkboxes.")}</p><button class="btn soft sm" data-go="band">${t("設定する", "Set up")}</button></section>`);
   h.push(smileCard());
+  if (usesAligner()) h.push(guideCard());
   if (S.visit.date) {
     const vd = parse(S.visit.date), left = daysBetween(now, vd);
     if (left >= 0) h.push(`<section class="card"><h3>${ico("pin")}${t("次の通院", "Next visit")}</h3><div class="row"><div class="grow"><b style="font-size:20px">${mdw(vd)}</b>${S.visit.time ? `<span class="num muted"> ${S.visit.time}</span>` : ""}${S.visit.note ? `<div class="small muted" style="margin-top:4px;white-space:pre-line">${esc(S.visit.note)}</div>` : ""}</div><span class="chip ${left <= 1 ? "out" : ""}">${left ? t(`あと${left}日`, `in ${plural(left, "day")}`) : t("今日", "Today")}</span></div></section>`);
@@ -585,6 +591,7 @@ function viewHome(v) {
   v.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { tab = b.dataset.go; scrollTo(0, 0); render(); });
   v.querySelectorAll("[data-snap]").forEach(b => b.onclick = openCamera);
   v.querySelectorAll("[data-photos]").forEach(b => b.onclick = () => { tab = "hist"; histSub = "photo"; scrollTo(0, 0); render(); });
+  v.querySelectorAll("[data-guide]").forEach(b => b.onclick = openGuide);
 }
 function tick() {   // live numbers on Home without re-rendering
   if (tab !== "home" || !$("wornNow") || !$("ob").hidden) return;
@@ -765,6 +772,8 @@ function viewSet(v) {
   <p class="glf">${t("記録と写真はこのスマホの中だけに保存され、どこにも送られません。機種変更のときはバックアップを使ってください（写真はバックアップに入らないので、残したい写真は「記録」の笑顔の写真から1枚ずつ保存してください）。", "Your log and photos stay on this phone and are never sent anywhere. Use a backup when you change phones (photos are not in the backup: save the ones you want from History → Smile photos).")}</p>
   ${GC ? `<div class="gl" style="margin-top:12px"><div class="gi"><span class="grow">${t("利用数の匿名カウント", "Anonymous usage count")}</span><button class="sw" role="switch" id="cntOn" aria-checked="${countOn()}" aria-label="${t("利用数の匿名カウント", "Anonymous usage count")}"></button></div></div>
   <p class="glf">${t("アプリが開かれた回数・ホーム画面に追加された数だけを、個人を特定しない形で数えています。記録や写真は送りません。", "Only how often the app is opened and added to Home Screens is counted, without identifying you. Your log and photos are never sent.")}</p>` : ""}
+  <div class="glh">${t("動画", "Video")}</div>
+  <div class="gl"><button class="gi act" data-guide>${ico("play", 'style="width:22px;height:22px"')}<span class="grow">${t("マウスピースの使い方（約90秒）", "How to use your aligners (about 90 s)")}</span></button></div>
   <div class="glh">${t("表示", "Display")}</div>
   <div class="gl"><div class="gi"><span class="grow">${t("言語", "Language")}</span><div class="seg" style="width:50%"><button data-lang="ja" aria-pressed="${lang === "ja"}">日本語</button><button data-lang="en" aria-pressed="${lang === "en"}">English</button></div></div></div>
   <div class="glh">${t("このアプリについて", "About")}</div>
@@ -774,6 +783,7 @@ function viewSet(v) {
   <p class="glf" style="text-align:center">${t("バージョン", "Version")} ${APP_VER}</p>`;
   v.querySelectorAll("[data-type]").forEach(b => b.onclick = () => { S.type = b.dataset.type; save(); viewSet(v); });
   v.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  v.querySelectorAll("[data-guide]").forEach(b => b.onclick = openGuide);
   bindAl(v, () => viewSet(v));
   v.querySelectorAll("[data-v]").forEach(inp => inp[inp.tagName === "TEXTAREA" ? "oninput" : "onchange"] = () => { S.visit[inp.dataset.v] = inp.value; save(); });
   $("ics").onclick = exportIcs;
@@ -1759,6 +1769,18 @@ function squareFrom(src, sw, sh, mirror, zoom = 1) {   // centre square (zoomed 
 }
 
 // ---- home card
+// ================= aligner how-to video (the same video as on the profile page) =================
+const guideVid = () => lang === "en" ? {src: "../video/aligner-guide-en.mp4", poster: "../video/aligner-guide-en-poster.jpg"} : {src: "../video/aligner-guide.mp4", poster: "../video/aligner-guide-poster.jpg"};
+function guideCard() {
+  return `<section class="card"><h3>${ico("play")}${t("マウスピースの使い方", "How to use your aligners")}</h3><button class="vthumb" data-guide aria-label="${t("動画を再生", "Play video")}"><img src="${guideVid().poster}" alt="" loading="lazy"><span>▶</span></button>
+    <p class="small muted" style="margin-top:10px">${t("はめ方・外し方・チューイー・つける時間・お手入れ（約90秒・音が出ます）", "Putting in, taking out, chewies, wear time and care (about 90 s, with sound)")}</p></section>`;
+}
+function openGuide() {
+  const g = guideVid(), o = $("vov"); o.hidden = false;
+  o.innerHTML = `<button class="gclose" id="vClose" aria-label="${t("閉じる", "Close")}">×</button><video controls playsinline autoplay preload="auto" poster="${g.poster}" src="${g.src}"></video>`;
+  $("vClose").onclick = closeGuide;
+}
+function closeGuide() { const o = $("vov"), vd = o.querySelector("video"); if (vd) { vd.pause(); vd.removeAttribute("src"); vd.load(); } o.innerHTML = ""; o.hidden = true; }
 function smileCard() {
   const lp = PH[PH.length - 1], since = lp ? daysBetween(parse(lp.date), new Date()) : null;
   const head = `<h3>${ico("cam2")}${t("笑顔の記録", "Smile photos")}${PH.length ? `<span class="grow"></span><button class="link small" data-photos>${t(`${PH.length}枚を見る`, `See ${PH.length}`)}</button>` : ""}</h3>`;
@@ -2080,7 +2102,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && $(
 // Each time it comes back, ask for a new sw.js; when a new version takes over, reload once nothing is in progress.
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   const hadCtrl = !!navigator.serviceWorker.controller; let fresh = false;
-  const idle = () => $("game").hidden && $("cam").hidden && $("ob").hidden;
+  const idle = () => $("game").hidden && $("cam").hidden && $("ob").hidden && $("vov").hidden;
   const tryReload = () => { if (fresh && !document.hidden && idle()) location.reload(); };
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtrl) { fresh = true; tryReload(); } });
   navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(reg => {
