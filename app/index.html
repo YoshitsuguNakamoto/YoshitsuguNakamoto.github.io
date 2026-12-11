@@ -231,6 +231,7 @@ svg.teeth{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 .room{text-align:center;padding:22px 18px 18px}
 .room .nk{margin:0 auto 4px;animation:sway 3.2s ease-in-out infinite;transform-origin:50% 100%}
 .pts{display:inline-flex;align-items:center;gap:8px;background:var(--fill);border-radius:999px;padding:8px 16px;font-weight:800;font-size:22px;margin-top:10px}
+.gpt{display:inline-block;margin:6px 0 0;padding:6px 14px;border-radius:999px;background:#ffd75e;color:#16201c;font-weight:800;font-size:17px}.gpt.done{background:var(--fill);color:var(--soft);font-size:13px;font-weight:600}
 .pts small{font-size:13px;color:var(--soft);font-weight:600}
 .earn{font-size:13px;color:var(--soft);margin-top:10px;line-height:1.6}
 .gcard{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:10px}
@@ -281,7 +282,7 @@ svg.teeth{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 .cam{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 16px)}
 .cam .view{position:relative;width:100%;aspect-ratio:1;overflow:hidden;margin:auto 0;background:#111}
 .cam video,.cam .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cam video.mirror{transform:scaleX(-1)}
+.cam video{transform:scale(var(--camz,2))}.cam video.mirror{transform:scale(calc(var(--camz,2) * -1),var(--camz,2))}
 .cam .ghost{opacity:.35;pointer-events:none}
 .cam .guide{position:absolute;inset:0;pointer-events:none}
 .cam .msg{text-align:center;font-size:14px;opacity:.85;padding:10px 16px}
@@ -328,7 +329,7 @@ const BLANK = () => ({setup: false, type: "aligner",
   wear: {out: null, since: "", log: {}},
   el: {on: false, lines: [], size: "", times: null, note: "", done: {}},
   visit: {date: "", time: "", note: ""},
-  g: {spent: 0, owned: [], best: {catch: 0, germ: 0, memory: 0, darts: 0, pool: 0, cards: 0}, changes: 0, seen: {}, badgesSeen: [], ptsSeen: 0}});
+  g: {spent: 0, owned: [], best: {catch: 0, germ: 0, memory: 0, darts: 0, pool: 0, cards: 0}, changes: 0, seen: {}, badgesSeen: [], ptsSeen: 0, gp: 0, gpDay: {d: "", n: 0}}});
 function loadState() {
   try { const d = JSON.parse(store.get(KEY) || "{}") || {}, b = BLANK();
     return {...b, ...d, al: {...b.al, ...d.al}, wear: {...b.wear, ...d.wear}, el: {...b.el, ...d.el}, visit: {...b.visit, ...d.visit}, g: {...b.g, ...d.g, best: {...b.g.best, ...(d.g || {}).best}}};
@@ -879,8 +880,8 @@ function gamePanel(kind) {
     const sc = G.score, isBest = sc > best; if (isBest) { S.g.best.catch = sc; save(); }
     const msg = sc >= 40 ? t("すごすぎ！ はみがきマスターだワン！", "Incredible! A true brushing master!") : sc >= 20 ? t("やるね！ 歯もよろこんでるよ", "Nice! Your teeth are happy!") : t("おしい！ もう一回いってみよう", "So close! Try again!");
     P.innerHTML = `<div class="box"><img src="../nakamon.png" alt=""><h2>${G.lives <= 0 ? t("ゲームオーバー", "Game over") : t("タイムアップ！", "Time's up!")}</h2>
-      <div class="big">${sc}</div><p>${isBest ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)}</p><p style="color:var(--ink);font-weight:600;margin:10px 0 18px">${msg}</p>
-      <button class="btn main" id="gGo">${t("もう一回", "Play again")}</button><button class="btn soft" id="gBack">${t("ホームにもどる", "Back to Home")}</button></div>`;
+      <div class="big">${sc}</div><p>${isBest ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)}</p>${G.lives > 0 ? gameReward("catch") : ""}<p style="color:var(--ink);font-weight:600;margin:10px 0 18px">${msg}</p>
+      <button class="btn main" id="gGo">${t("もう一回", "Play again")}</button><button class="btn soft" id="gBack">${t("もどる", "Back")}</button></div>`;
     $("gBack").onclick = closeGame;
   }
   $("gGo").onclick = startGame;
@@ -963,8 +964,17 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && G &
 
 
 // ================= rewards: points, outfits, badges =================
-// Points: +10 for each past day the app was opened and the aligners were worn 20 h or more; +5 for each past day all elastics were changed.
-const PT_DAY = 10, PT_EL = 5, WEAR_H = 20;
+// Points: +10 for each past day the app was opened and the aligners were worn 20 h or more; +5 for each past day all elastics were changed;
+// plus points for clearing a mini game (added at once, up to GAME_CAP a day).
+const PT_DAY = 10, PT_EL = 5, WEAR_H = 20, GAME_CAP = 20;
+const PT_GAME = {catch: 5, germ: 5, darts: 5, pool: 10, memory: 10};
+function gameReward(id) {   // call once when a game is cleared; returns a line for the result panel
+  const d = ymd(new Date()); if (!S.g.gpDay || S.g.gpDay.d !== d) S.g.gpDay = {d, n: 0};
+  const add = Math.min(PT_GAME[id] || 0, GAME_CAP - S.g.gpDay.n);
+  if (add <= 0) return `<div class="gpt done">${t(`今日のゲームポイントは上限（🦴${GAME_CAP}）に達しました`, `Today's game points are maxed out (🦴${GAME_CAP})`)}</div>`;
+  S.g.gpDay.n += add; S.g.gp = (S.g.gp || 0) + add; S.g.ptsSeen += add; save(); buzz(25);
+  return `<div class="gpt">🦴 +${add}pt</div>`;
+}
 const GAMES = [
   {id: "catch", e: "🪥", ja: "はみがきキャッチ", en: "Brush Catch", dj: "落ちてくる歯ブラシをキャッチ。連続でコンボ", de: "Catch the brushes. Chain catches for combos", cost: 0},
   {id: "germ", e: "🦷", ja: "プラークバスター", en: "Plaque Buster", dj: "むし歯になる前にプラークを落とす", de: "Clear plaque before it becomes a cavity", cost: 120},
@@ -1000,7 +1010,7 @@ function rewardStats() {
     prev = k;
     if (S.el.on && S.el.times > 0 && (S.el.done[k] || 0) >= S.el.times) el++;
   }
-  const earned = good * PT_DAY + el * PT_EL;
+  const earned = good * PT_DAY + el * PT_EL + (S.g.gp || 0);
   return {days: good, elDays: el, streak, earned, balance: Math.max(0, earned - S.g.spent)};
 }
 const badgeDone = (id, st = rewardStats()) => { const b = BADGES.find(x => x.id === id); return !!b && b.ok(st); };
@@ -1022,7 +1032,8 @@ function viewNaka(v) {
   let h = `<section class="card room">${dressed(150)}
     <div class="pts num">🦴 ${bal}<small>pt</small></div>
     ${nextCost ? `<div style="max-width:240px;margin:8px auto 0"><div class="meter"><i style="width:${Math.min(100, bal / nextCost * 100)}%"></i></div><div class="small muted">${t(`次のごほうびまで あと 🦴${nextCost - bal}`, `🦴${nextCost - bal} to the next reward`)}</div></div>` : ""}
-    <p class="earn">${t(`ためかた<br>20時間以上つけた日 +${PT_DAY}／ゴムを全部替えた日 +${PT_EL}<br>（その日が終わると、次の日にたまります）`, `Earn: 20 h+ wear day +${PT_DAY} · all elastics done +${PT_EL}<br>(added the day after)`)}</p></section>
+    <p class="earn">${usesAligner() ? t(`ためかた<br>20時間以上つけた日 +${PT_DAY}／ゴムを全部替えた日 +${PT_EL}<br>（その日が終わると、次の日にたまります）<br>ミニゲームをクリア +5〜10（1日 🦴${GAME_CAP} まで・すぐたまります）`, `Earn: 20 h+ wear day +${PT_DAY} · all elastics done +${PT_EL}<br>(added the day after)<br>Clear a mini game +5–10 (up to 🦴${GAME_CAP} a day, added at once)`)
+      : t(`ためかた<br>ゴムを全部替えた日 +${PT_EL}（その日が終わると、次の日にたまります）<br>ミニゲームをクリア +5〜10（1日 🦴${GAME_CAP} まで・すぐたまります）`, `Earn: all elastics done +${PT_EL} (added the day after)<br>Clear a mini game +5–10 (up to 🦴${GAME_CAP} a day, added at once)`)}</p></section>
     <div class="seg" style="margin:4px 0 6px"><button data-sub="games" aria-pressed="${nakaSub === "games"}">${t("ミニゲーム", "Games")}</button><button data-sub="col" aria-pressed="${nakaSub === "col"}">${t("コレクション", "Collection")}</button></div>`;
   if (nakaSub === "games") {
     h += `<div style="margin-top:12px">` + GAMES.map(g => {
@@ -1058,9 +1069,9 @@ function shell(title, introHtml, start) {
   $("gGo").onclick = () => { $("gPanel").hidden = true; start(); };
 }
 function closeMini() { if (MG) { clearInterval(MG.iv); clearTimeout(MG.to); cancelAnimationFrame(MG.raf); MG.run = false; } MG = null; closeGame(); }
-function miniOver(title, big, sub, msg, replay) {
+function miniOver(title, big, sub, msg, replay, reward = "") {
   const P = $("gPanel"); P.hidden = false;
-  P.innerHTML = `<div class="box"><img src="../nakamon.png" alt=""><h2>${title}</h2><div class="big">${big}</div><p>${sub}</p><p style="color:var(--ink);font-weight:600;margin:10px 0 18px">${msg}</p>
+  P.innerHTML = `<div class="box"><img src="../nakamon.png" alt=""><h2>${title}</h2><div class="big">${big}</div><p>${sub}</p>${reward}<p style="color:var(--ink);font-weight:600;margin:10px 0 18px">${msg}</p>
     <button class="btn main" id="gGo">${t("もう一回", "Play again")}</button><button class="btn soft" id="gBack">${t("もどる", "Back")}</button></div>`;
   $("gGo").onclick = () => { P.hidden = true; replay(); }; $("gBack").onclick = closeMini;
 }
@@ -1131,7 +1142,7 @@ function dartAimPt() {   // where the dart would go right now: finger position (
 function dartThrow() {
   if (!MG || !MG.aim || MG.state !== "aim") return;
   const p = dartAimPt(); MG.aim = null;
-  const x = p.x + gauss() * 5, y = p.y + gauss() * 5, s = dartScore(x, y);
+  const x = p.x + gauss() * 9, y = p.y + gauss() * 9, s = dartScore(x, y);   // release spread (mm): a quick tap must not land in the bull every time
   MG.darts.push({x, y, fly: 0, tilt: (Math.random() - .5) * .35}); MG.thrown.push(s); MG.score += s.p; MG.inRound++;
   MG.pops.push({x: MG.cx + x * MG.k, y: MG.cy + y * MG.k - 34, s: s.l === String(s.p) || s.l === "OUT" ? s.l : `${s.l} ${s.p}`, c: s.p >= 50 || s.l[0] === "T" ? "#ffd75e" : "#ffffff", a: 1.4});
   buzz(s.p ? 12 : 30); dHud();
@@ -1147,7 +1158,7 @@ function dartStep(dt) {
 function dartOver() {
   MG.run = false; MG.round = 8; const sc = MG.score, best = S.g.best.darts || 0; if (sc > best) { S.g.best.darts = sc; save(); }
   miniOver(t("ゲーム終了", "Finished"), sc, sc > best ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`),
-    sc >= 700 ? t("プロ並み！ 吸い込まれるようにブルへ", "Pro level!") : sc >= 450 ? t("いい腕前。フォームが安定してるね", "Great arm. Nice steady form.") : t("肩の力を抜いて、すっと押し出すように", "Relax your shoulder and push the dart out smoothly."), dartStart);
+    sc >= 700 ? t("プロ並み！ 吸い込まれるようにブルへ", "Pro level!") : sc >= 450 ? t("いい腕前。フォームが安定してるね", "Great arm. Nice steady form.") : t("肩の力を抜いて、すっと押し出すように", "Relax your shoulder and push the dart out smoothly."), dartStart, gameReward("darts"));
 }
 function dartPic(c, x, y, s, tilt, a = 1) {
   c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(-.5 + tilt); c.scale(s, s);
@@ -1287,7 +1298,7 @@ function poolSettle() {
 function poolOver() {
   const sc = MG.shots, best = S.g.best.pool || 0, isBest = !best || sc < best; if (isBest) { S.g.best.pool = sc; save(); }
   miniOver(t("クリア！", "Cleared!"), t(`${sc}打`, `${sc} shots`), isBest ? t("🎉 ベスト更新！", "🎉 New best!") : t(`ベスト ${best}打`, `Best ${best} shots`),
-    sc <= 12 ? t("プロのハスラー並み！", "Pro hustler level!") : sc <= 20 ? t("いいキューさばき！", "Nice cue work!") : t("次はもっと少ない打数で", "Try for fewer shots next time"), poolStart);
+    sc <= 12 ? t("プロのハスラー並み！", "Pro hustler level!") : sc <= 20 ? t("いいキューさばき！", "Nice cue work!") : t("次はもっと少ない打数で", "Try for fewer shots next time"), poolStart, gameReward("pool"));
 }
 function drawBall(c, x, y, r, n) {
   c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x + r * .25, y + r * .35, r * .95, r * .85, 0, 0, 7); c.fill();
@@ -1398,7 +1409,7 @@ function germOver() {
   const sc = MG.score, best = S.g.best.germ; if (sc > best) { S.g.best.germ = sc; save(); }
   const cav = MG.teeth.filter(tt => tt.cav).length;
   miniOver(MG.lives <= 0 ? t("むし歯が3本…", "Three cavities…") : t("タイムアップ！", "Time's up!"), sc, (sc > best ? t("🎉 ハイスコア更新！", "🎉 New best!") : t(`ハイスコア ${best}`, `Best ${best}`)) + t(`・むし歯 ${cav}本`, ` · ${cav} cavities`),
-    !cav && sc >= 30 ? t("むし歯ゼロ！ 完璧なブラッシング", "No cavities. Perfect brushing!") : sc >= 30 ? t("プラーク、ほぼ全滅！", "Plaque nearly wiped out!") : sc >= 15 ? t("いい調子。早めに落とすのがコツ", "Good. The trick is to get it early.") : t("もう一回チャレンジしよう", "Let's try again!"), germStart);
+    !cav && sc >= 30 ? t("むし歯ゼロ！ 完璧なブラッシング", "No cavities. Perfect brushing!") : sc >= 30 ? t("プラーク、ほぼ全滅！", "Plaque nearly wiped out!") : sc >= 15 ? t("いい調子。早めに落とすのがコツ", "Good. The trick is to get it early.") : t("もう一回チャレンジしよう", "Let's try again!"), germStart, MG.lives > 0 ? gameReward("germ") : "");
 }
 function drawTooth(c, tt) {
   const w = tt.w, d = tt.d, j = tt.j;
@@ -1483,8 +1494,9 @@ function memStart() {
 function memOver() {
   const mv = MG.moves, sec = Math.round((Date.now() - MG.t0) / 1000), best = S.g.best.cards || 0;
   const isBest = !best || mv < best; if (isBest) { S.g.best.cards = mv; save(); }
+  $("mTime").textContent = sec + t("秒", "s");
   miniOver(t("クリア！", "Cleared!"), t(`${mv}手`, `${mv} moves`), (isBest ? t("🎉 ベスト更新！ ", "🎉 New best! ") : t(`ベスト ${best}手・`, `Best ${best} · `)) + t(`${sec}秒`, `${sec} s`),
-    mv <= 15 ? t("記憶力、すごすぎる…！", "Incredible memory!") : mv <= 22 ? t("いい集中力！", "Great focus!") : t("クリアおめでとう！", "You cleared it!"), memStart);
+    mv <= 15 ? t("記憶力、すごすぎる…！", "Incredible memory!") : mv <= 22 ? t("いい集中力！", "Great focus!") : t("クリアおめでとう！", "You cleared it!"), memStart, gameReward("memory"));
 }
 
 
@@ -1521,8 +1533,8 @@ async function deletePhoto(id) { await idbDo("readwrite", st => st.delete(id)); 
 async function clearPhotos() { try { await idbDo("readwrite", st => st.clear()); } catch (e) {} PH = []; }
 const dayN = ph => PH.length ? daysBetween(parse(PH[0].date), parse(ph.date)) : 0;
 const dayLabel = ph => { const n = dayN(ph); return n ? t(`${n}日目`, `Day ${n}`) : t("スタート", "Start"); };
-function squareFrom(src, sw, sh, mirror) {   // centre square, 1080 px, JPEG
-  const side = Math.min(sw, sh), c = document.createElement("canvas"), N = Math.min(1080, side); c.width = c.height = N;
+function squareFrom(src, sw, sh, mirror, zoom = 1) {   // centre square (zoomed in by `zoom`), up to 1080 px, JPEG
+  const side = Math.min(sw, sh) / zoom, c = document.createElement("canvas"), N = Math.min(1080, side); c.width = c.height = N;
   const g = c.getContext("2d");
   if (mirror) { g.translate(N, 0); g.scale(-1, 1); }
   g.drawImage(src, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, N, N);
@@ -1594,13 +1606,14 @@ $("photoFile").onchange = async e => {
 
 // ---- camera with a guide frame and the last photo as a see-through overlay
 let camStream = null, camFacing = "user", ghostOn = true;
+const CAM_ZOOM = 2;   // digital zoom on the preview and the saved photo, so the phone can be held about 20–30 cm from the face
 async function openCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("photoFile").click(); return; }
   const el = $("cam"), last = PH[PH.length - 1];
   el.hidden = false;
-  el.innerHTML = `<div class="msg">${t("口元を枠に合わせて、にっこり。", "Line your smile up with the frame and smile.")}${last ? `<br>${t("うすく見えているのは前回の写真です。", "The faint picture is your last photo.")}` : ""}</div>
+  el.innerHTML = `<div class="msg">${t("スマホを顔から20〜30cmはなして、口元を枠に合わせて、にっこり。", "Hold the phone 20–30 cm from your face, line your smile up with the frame and smile.")}${last ? `<br>${t("うすく見えているのは前回の写真です。", "The faint picture is your last photo.")}` : ""}</div>
     <div class="view"><video id="camV" playsinline muted autoplay></video>${last ? `<img class="ghost" id="ghost" src="${purl(last)}" alt="" ${ghostOn ? "" : "hidden"}>` : ""}
-      <svg class="guide" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="12" y="22" width="76" height="56" rx="14" fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".6" stroke-dasharray="2 1.6"/><path d="M28 50 Q50 66 72 50" fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".5"/></svg></div>
+      <svg class="guide" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="18" y="28" width="64" height="44" rx="12" fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".6" stroke-dasharray="2 1.6"/><path d="M31 50 Q50 63 69 50" fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".5"/></svg></div>
     <div class="ctrl"><button id="camX" aria-label="${t("閉じる", "Close")}">✕</button>${last ? `<button class="ghostbtn" id="ghostB" aria-pressed="${ghostOn}">${t("前回", "Last")}</button>` : `<span style="width:52px"></span>`}
       <button class="shoot" id="shoot" aria-label="${t("撮る", "Shoot")}"></button><button id="flip" aria-label="${t("カメラ切替", "Flip camera")}">${ico("flip")}</button><span style="width:52px"></span></div>`;
   $("camX").onclick = closeCamera;
@@ -1612,8 +1625,8 @@ async function openCamera() {
 async function startStream() {
   if (camStream) camStream.getTracks().forEach(tr => tr.stop());
   try {
-    camStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: camFacing, width: {ideal: 1920}, height: {ideal: 1440}}, audio: false});
-    const v = $("camV"); if (!v) return; v.srcObject = camStream; v.classList.toggle("mirror", camFacing === "user"); await v.play().catch(() => {});
+    camStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: camFacing, width: {ideal: 2560}, height: {ideal: 1920}}, audio: false});
+    const v = $("camV"); if (!v) return; v.style.setProperty("--camz", CAM_ZOOM); v.srcObject = camStream; v.classList.toggle("mirror", camFacing === "user"); await v.play().catch(() => {});
   } catch (e) {
     closeCamera(); alert(t("カメラを使えませんでした。アルバムから選んでください。", "The camera is not available. Please choose from your album.")); $("photoFile").click();
   }
@@ -1622,7 +1635,7 @@ function closeCamera() { if (camStream) camStream.getTracks().forEach(tr => tr.s
 async function shoot() {
   const v = $("camV"); if (!v || !v.videoWidth) return;
   buzz(15);
-  const blob = await squareFrom(v, v.videoWidth, v.videoHeight, camFacing === "user");
+  const blob = await squareFrom(v, v.videoWidth, v.videoHeight, camFacing === "user", CAM_ZOOM);
   closeCamera(); await addPhoto(blob, ymd(new Date()));
   tab = "hist"; histSub = "photo"; cmpB = PH[PH.length - 1].id; scrollTo(0, 0); render();
 }
