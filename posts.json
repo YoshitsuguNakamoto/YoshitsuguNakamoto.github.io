@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DgzfAWQPY9q",
+   "kind": "reel",
+   "series": "m",
+   "date": "2026-12-11",
+   "title_en": "歯並びは、毎日の積み重ね。その毎日、記録してる？",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DgwscG4hc_k",
    "kind": "reel",
    "series": "e",
