@@ -112,6 +112,12 @@ h3.sub{font-size:28px;color:var(--gold2);margin:36px 0 0}
 .hl a:hover{border-color:var(--gold2)}
 .clinic{border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:22px;background:var(--bg)}
 .clinic p{margin:0 0 12px}
+/* patient video */
+.pt .vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:960px}
+.pt video{width:100%;height:100%;display:block}
+.pt .notes{list-style:none;margin:16px 0 0;padding:0;font-size:14px;color:var(--soft);max-width:960px}
+.pt .notes li{padding:3px 0 3px 18px;position:relative}
+.pt .notes li::before{content:"";position:absolute;left:0;top:13px;width:8px;height:2px;background:var(--gold)}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:13.5px}
 footer p{margin:0 0 8px;max-width:60em}
 @media(max-width:860px){.latest{gap:10px}.plist{columns:1}}
@@ -171,6 +177,20 @@ footer p{margin:0 0 8px;max-width:60em}
     </div>
   </div>
 </header>
+
+<section class="band pt" id="aligner">
+  <div class="wrap">
+    <h2 class="din"><span class="ja" style="font-family:Georgia,'Noto Serif JP',serif">マウスピースの使い方</span><span class="en">HOW TO USE YOUR ALIGNERS</span></h2>
+    <p class="lead"><span class="ja">マウスピース（アライナー）矯正をはじめる患者さま向けの動画です（約70秒・音が出ます）。はめ方・外し方・チューイー・つける時間・保管・お手入れ・飲み物をまとめました。</span><span class="en">A 70-second guide for patients starting aligner treatment (with sound): putting in, taking out, the chewie, wear time, storage, cleaning and drinks.</span></p>
+    <div class="vid ja"><video controls playsinline preload="metadata" poster="video/aligner-guide-poster.jpg" src="video/aligner-guide.mp4"></video></div>
+    <div class="vid en"><video controls playsinline preload="metadata" poster="video/aligner-guide-en-poster.jpg" src="video/aligner-guide-en.mp4"></video></div>
+    <ul class="notes">
+      <li><span class="ja">マウスピース矯正は自由診療（保険適用外）です。</span><span class="en">Aligner treatment is private care (not covered by public insurance).</span></li>
+      <li><span class="ja">痛み・違和感、歯肉の退縮、歯根吸収などのリスクがあります。効果や期間には個人差があります。</span><span class="en">Risks include discomfort, gum recession and root resorption; results and duration vary between individuals.</span></li>
+      <li><span class="ja">使い方は担当医の指示を優先してください。気になることがあれば医院へご相談ください。</span><span class="en">Always follow your orthodontist's instructions.</span></li>
+    </ul>
+  </div>
+</section>
 
 <section class="band alt" id="latest">
   <div class="wrap">
@@ -246,7 +266,7 @@ footer p{margin:0 0 8px;max-width:60em}
   <div class="wrap">
     <p><span class="ja">このページと投稿は、矯正歯科医・研修医向けの教育を目的としたものです。個別の診断や治療の助言ではありません。</span><span class="en">Educational content for clinicians; not individual medical advice.</span></p>
     <p><span class="ja">症例はすべて自由診療（保険適用外）です。費用・リスク・副作用は各投稿のキャプションに記載しています。</span><span class="en">All cases were treated privately in Japan (not covered by public insurance). Fees, risks and side effects are stated in each post's caption.</span></p>
-    <p>© Yoshitsugu Nakamoto · <span class="ja">最終更新</span><span class="en">Updated</span> 2026-12-10</p>
+    <p>© Yoshitsugu Nakamoto · <span class="ja">最終更新</span><span class="en">Updated</span> 2026-12-11</p>
   </div>
 </footer>
 
@@ -256,15 +276,18 @@ footer p{margin:0 0 8px;max-width:60em}
   const store={get(){try{return localStorage.getItem('lang')}catch(e){return null}},set(v){try{localStorage.setItem('lang',v)}catch(e){}}};
   const setLang=(v,save)=>{
     root.lang=v;
+    document.querySelectorAll('#aligner video').forEach(x=>{if(!x.closest('.'+v))x.pause()});
     document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===v));
     if(save)store.set(v);
     pick.hidden=true;
   };
+  const toVideo=location.hash==='#aligner';
   const fromHash=location.hash==='#en'?'en':location.hash==='#ja'?'ja':null;
   const saved=fromHash||store.get();
-  if(saved)setLang(saved,!!fromHash);
+  if(toVideo){setLang((navigator.language||'').toLowerCase().startsWith('ja')?'ja':'en',false);pick.hidden=false;pick.querySelector('button').focus();}
+  else if(saved)setLang(saved,!!fromHash);
   else{setLang((navigator.language||'').toLowerCase().startsWith('ja')?'ja':'en',false);pick.hidden=false;pick.querySelector('button').focus();}
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)setLang(b.dataset.set,true)});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const fromPick=!!b.closest('#pick');setLang(b.dataset.set,true);if(fromPick&&toVideo)requestAnimationFrame(()=>document.getElementById('aligner').scrollIntoView())});
 
   const chips=document.getElementById('chips'),shelf=document.getElementById('shelf'),plist=document.getElementById('plist');
   const apply=k=>{
