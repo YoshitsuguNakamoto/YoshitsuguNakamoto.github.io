@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "Dg48ETrtsWl",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-13",
+   "title_en": "Spring or power chain?",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "Dg2OmXKT4jz",
    "kind": "reel",
    "series": "e",
