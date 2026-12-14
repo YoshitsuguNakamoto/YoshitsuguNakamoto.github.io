@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "Dg7Y6bmtUYp",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-14",
+   "title_en": "If the upper incisors move back 7.4 mm, how far does the upper lip follow?",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "Dg48ETrtsWl",
    "kind": "reel",
    "series": "e",
