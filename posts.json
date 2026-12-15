@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "Dg97HpjznaQ",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-15",
+   "title_en": "In the conventional Class II elastics group, lower incisors proclined by 5.42° on average.",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "Dg7Y6bmtUYp",
    "kind": "reel",
    "series": "e",
