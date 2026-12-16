@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DhAgZzYtnNe",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-16",
+   "title_en": "In this trial, the group that started Class II elastics at bonding reached alignment and C…",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "Dg97HpjznaQ",
    "kind": "reel",
    "series": "e",
