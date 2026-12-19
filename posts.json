@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DhIOv4eRUxp",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-19",
+   "title_en": "Two TADs gave more intrusion in both incisor types. Root resorption was lower in the centr…",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DhFoURxBSDZ",
    "kind": "reel",
    "series": "e",
