@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DhQEpE9PGjG",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-22",
+   "title_en": "Upper canines retracted about 43% faster with the hybrid wire. Was it the round shape?",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DhNbxzNxCsN",
    "kind": "reel",
    "series": "e",
