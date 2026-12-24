@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DhU31zThOK0",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-24",
+   "title_en": "The cusp moved 0.44 mm distally, yet the root apex moved mesially.",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DhQEpE9PGjG",
    "kind": "reel",
    "series": "e",
