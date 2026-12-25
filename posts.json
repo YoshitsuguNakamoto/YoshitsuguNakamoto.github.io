@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DhXkp9sBPPy",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-25",
+   "title_en": "With direct anchorage, upper first molars tipped 3.31° less distally on average with 8 mm …",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DhU31zThOK0",
    "kind": "reel",
    "series": "e",
