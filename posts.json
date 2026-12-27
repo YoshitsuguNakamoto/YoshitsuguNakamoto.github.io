@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "Dhc23zDPD3e",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-27",
+   "title_en": "Estimated IPR with burs averaged 0.16 mm per tooth, 0.12 mm short of plan.",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DhaVXjBAcXw",
    "kind": "photo",
    "series": "c",
