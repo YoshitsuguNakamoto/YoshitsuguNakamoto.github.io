@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DhfVpalhLDK",
+   "kind": "reel",
+   "series": "c",
+   "date": "2026-12-28",
+   "title_en": "Age at initial exam　16Y1M (female)",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "Dhc23zDPD3e",
    "kind": "reel",
    "series": "e",
