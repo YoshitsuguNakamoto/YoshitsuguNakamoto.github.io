@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "Dhhshsnh4uM",
+   "kind": "reel",
+   "series": "m",
+   "date": "2026-12-29",
+   "title_en": "At 15° of twist, SmartClip expressed less torque with an extra metal tie.",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DhfVpalhLDK",
    "kind": "reel",
    "series": "c",
