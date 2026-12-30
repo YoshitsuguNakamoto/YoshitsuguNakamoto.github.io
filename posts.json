@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DhkZZSehQ6W",
+   "kind": "reel",
+   "series": "m",
+   "date": "2026-12-30",
+   "title_en": "More bend, more tipping?",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "Dhhshsnh4uM",
    "kind": "reel",
    "series": "m",
