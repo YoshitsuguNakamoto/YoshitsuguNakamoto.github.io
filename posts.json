@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DhnHGjmtG4t",
+   "kind": "reel",
+   "series": "e",
+   "date": "2026-12-31",
+   "title_en": "Thank you for a wonderful 2026. ✨",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DhkZZSehQ6W",
    "kind": "reel",
    "series": "m",
