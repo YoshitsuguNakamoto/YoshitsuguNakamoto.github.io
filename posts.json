@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DhplJkFBf6y",
+   "kind": "reel",
+   "series": "m",
+   "date": "2027-01-01",
+   "title_en": "Does a 23 mm² difference in airway area mean better breathing?",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DhnHGjmtG4t",
    "kind": "reel",
    "series": "e",
