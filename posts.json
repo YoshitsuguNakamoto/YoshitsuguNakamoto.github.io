@@ -2,6 +2,17 @@
  "note": "Newest first within each kind. Edit series (c=case, m=mechanics, e=evidence) or titles by hand; the updater keeps your edits.",
  "posts": [
   {
+   "code": "DhsWFYnBIc2",
+   "kind": "reel",
+   "series": "e",
+   "date": "2027-01-02",
+   "title_en": "Would you keep the optimized attachment for upper lateral incisor extrusion?",
+   "title_ja": "",
+   "note_en": "",
+   "note_ja": "",
+   "auto": true
+  },
+  {
    "code": "DhplJkFBf6y",
    "kind": "reel",
    "series": "m",
